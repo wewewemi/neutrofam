@@ -11,6 +11,7 @@ import { Breadcrumbs, EmptyState } from "@/components/shared/ui-bits";
 import { MobileCartBar } from "@/components/shared/mobile-cart-bar";
 import { PackageStepper, QtyStepper } from "@/components/shared/product-card";
 import { Link, navigate, useHashRoute } from "@/lib/router";
+import { requireLogin } from "@/lib/auth-guard";
 import { cn } from "@/lib/utils";
 import type { CartLine } from "@/lib/types";
 
@@ -291,6 +292,8 @@ export function CartPage() {
                           key={p.id}
                           onClick={() => {
                             if (p.id === line.packageId) return;
+                            /* swapping the package re-adds the line — login required */
+                            if (!requireLogin()) return;
                             removeLine(line.productId, line.packageId);
                             useCart.getState().addLine({ productId: line.productId, packageId: p.id, qty: line.qty });
                           }}

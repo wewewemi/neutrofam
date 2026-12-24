@@ -37,10 +37,20 @@ export function AuthPage() {
   const [otpError, setOtpError] = useState("");
   const [countdown, setCountdown] = useState(0);
 
-  // Legacy /register → /login
+  /* Where to send the user after a successful login. The add-to-cart login
+     gate passes the originating page as ?redirect=...; only same-app hash
+     paths are accepted, anything else falls back to the account page. */
+  const redirectParam = route.query.get("redirect");
+  const redirectTo =
+    redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
+      ? redirectParam
+      : "/account";
+
+  // Legacy /register → /login (keeps the ?redirect= parameter)
   useEffect(() => {
     if (route.path === "/register") {
-      navigate("/login", { replace: true });
+      const query = route.query.toString();
+      navigate(query ? `/login?${query}` : "/login", { replace: true });
     }
   }, [route.path]);
 
@@ -51,8 +61,8 @@ export function AuthPage() {
   }, [countdown]);
 
   useEffect(() => {
-    if (hydrated && user) navigate("/account", { replace: true });
-  }, [hydrated, user]);
+    if (hydrated && user) navigate(redirectTo, { replace: true });
+  }, [hydrated, user, redirectTo]);
 
   const sendOtp = async () => {
     const errs: Record<string, string> = {};
@@ -89,7 +99,7 @@ export function AuthPage() {
     };
     login(profile);
     setSending(false);
-    navigate("/account");
+    navigate(redirectTo);
   };
 
   return (
