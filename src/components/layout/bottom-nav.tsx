@@ -3,6 +3,7 @@
 import { FlaskConical, Home, LayoutGrid, Search, User } from "lucide-react";
 import { Link, useHashRoute, isActivePath } from "@/lib/router";
 import { useUI } from "@/lib/stores/ui";
+import { useAuth, useHydrated } from "@/lib/stores";
 import { cn } from "@/lib/utils";
 
 /* Mobile bottom navigation — app-like tab bar */
@@ -10,6 +11,9 @@ import { cn } from "@/lib/utils";
 export function BottomNav() {
   const route = useHashRoute();
   const setSearchOpen = useUI((s) => s.setSearchOpen);
+  const openAuthModal = useUI((s) => s.openAuthModal);
+  const hydrated = useHydrated();
+  const user = useAuth((s) => (hydrated ? s.user : null));
 
   const items = [
     {
@@ -39,12 +43,15 @@ export function BottomNav() {
     },
     {
       href: "/account",
-      label: "حساب کاربری",
+      /* logged-out users get the responsive login modal in place instead
+         of being sent to the /login page */
+      label: user ? "حساب کاربری" : "ورود",
       icon: User,
       active:
         isActivePath(route.path, "/account") ||
         isActivePath(route.path, "/login") ||
         isActivePath(route.path, "/register"),
+      action: user ? undefined : () => openAuthModal(),
     },
   ];
 
