@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ShoppingBag, Trash2, Tag, ArrowLeft, Truck, ShieldCheck, FlaskConical } from "lucide-react";
+import { useMemo } from "react";
+import { ShoppingBag, Trash2, ArrowLeft, Truck, ShieldCheck, FlaskConical } from "lucide-react";
 import { useCart, useHydrated } from "@/lib/stores";
 import { getProductById, getPackage } from "@/lib/data/products";
 import { getKgPrice, formatKgFa, formatWeightFa } from "@/lib/pricing";
 import { discountCodes } from "@/lib/data/reference";
-import { formatNumberFa, toEn } from "@/lib/format";
+import { formatNumberFa } from "@/lib/format";
 import { Breadcrumbs, EmptyState } from "@/components/shared/ui-bits";
 import { MobileCartBar } from "@/components/shared/mobile-cart-bar";
 import { PackageStepper, QtyStepper } from "@/components/shared/product-card";
@@ -61,38 +61,14 @@ export function CartPage() {
   const hydrated = useHydrated();
   const lines = useCart((s) => s.lines);
   const couponCode = useCart((s) => s.couponCode);
-  const setCoupon = useCart((s) => s.setCoupon);
   const updateQty = useCart((s) => s.updateQty);
   const removeLine = useCart((s) => s.removeLine);
   const removeFormulation = useCart((s) => s.removeFormulation);
-
-  const [couponInput, setCouponInput] = useState("");
-  const [applying, setApplying] = useState(false);
-  const [couponMsg, setCouponMsg] = useState<{ type: "error" | "success"; text: string } | null>(null);
 
   const totals = useMemo(
     () => computeTotals(lines, couponCode),
     [lines, couponCode]
   );
-
-  const applyCoupon = () => {
-    const code = toEn(couponInput).trim().toUpperCase();
-    if (!code) return;
-    setApplying(true);
-    setTimeout(() => {
-      const dc = discountCodes.find((d) => d.code === code);
-      if (!dc) {
-        setCouponMsg({ type: "error", text: "کد تخفیف نامعتبر است — چنین کدی وجود ندارد." });
-      } else if (totals.subtotal < dc.minAmount) {
-        setCouponMsg({ type: "error", text: `این کد برای سفارش‌های بالای ${formatNumberFa(dc.minAmount)} تومان است.` });
-      } else {
-        setCoupon(dc.code);
-        setCouponMsg({ type: "success", text: `${dc.description} — اعمال شد.` });
-        setCouponInput("");
-      }
-      setApplying(false);
-    }, 350);
-  };
 
   if (!hydrated) {
     return <div className="max-w-7xl mx-auto px-4 py-8"><div className="skeleton-shimmer h-64 rounded-2xl" /></div>;
@@ -331,77 +307,12 @@ export function CartPage() {
 
         </div>
 
-        {/* Summary */}
-        <aside className="min-w-0 lg:sticky lg:top-36 space-y-4">
+        {/* Summary — sticks below the fixed header while scrolling so it
+            never slides under the menu; internally scrollable when taller
+            than the viewport */}
+        <aside className="min-w-0 lg:sticky lg:top-[172px] lg:max-h-[calc(100dvh-188px)] lg:overflow-y-auto nice-scrollbar self-start space-y-4">
           <div className="@container rounded-2xl border border-border bg-white card-shadow p-4 sm:p-5">
             <h2 className="font-extrabold text-navy-900 mb-3 sm:mb-4">خلاصه سفارش</h2>
-
-            {/* Coupon */}
-            {couponCode && totals.couponValid ? (
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl bg-brand-50 border border-brand-200 px-3 py-2 mb-4">
-                <div className="flex items-start gap-2">
-                  <Tag className="size-4 shrink-0 mt-0.5 text-brand-700" />
-                  <div className="min-w-0 [overflow-wrap:anywhere]">
-                    <p className="text-sm text-right font-extrabold text-brand-800" dir="ltr">{couponCode}</p>
-                    <p className="text-xs leading-5 text-brand-700">{totals.couponDescription}</p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setCoupon(null)}
-                  aria-label="حذف کد تخفیف"
-                  className="min-h-11 min-w-11 rounded-lg text-rose-600 text-xs font-bold hover:bg-rose-50"
-                >
-                  حذف
-                </button>
-              </div>
-            ) : (
-              <div className="mb-4">
-                <label htmlFor="cart-coupon" className="mb-2 flex items-center gap-1.5 text-xs font-bold text-navy-600">
-                  <Tag className="size-4 text-brand-700" />
-                  کد تخفیف
-                </label>
-                <div className="grid grid-cols-1 @[260px]:grid-cols-[minmax(0,1fr)_auto] gap-2">
-                  <input
-                    id="cart-coupon"
-                    value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && applyCoupon()}
-                    placeholder="NEUTRO10"
-                    className="min-w-0 w-full h-11 rounded-xl border border-input px-3 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40"
-                    dir="ltr"
-                  />
-                  <button
-                    onClick={applyCoupon}
-                    disabled={applying}
-                    className="h-11 px-4 rounded-xl bg-navy-900 text-white text-sm font-bold hover:bg-navy-800 transition-colors disabled:opacity-60"
-                  >
-                    اعمال
-                  </button>
-                </div>
-                {couponMsg && (
-                  <p
-                    className={cn(
-                      "mt-2 text-[12px] font-bold leading-6",
-                      couponMsg.type === "success" ? "text-emerald-700" : "text-rose-600"
-                    )}
-                    role="status"
-                  >
-                    {couponMsg.text}
-                  </p>
-                )}
-                {couponCode && !totals.couponValid && (
-                  <p className="text-[11px] text-rose-600 mt-2">
-                    کد فعلی برای مبلغ این سبد قابل اعمال نیست.
-                  </p>
-                )}
-                <p className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-navy-500 mt-2 leading-5">
-                  <span>کدهای فعال:</span>
-                  <span><bdi>NEUTRO10</bdi> (۱۰٪)</span>
-                  <span><bdi>WELCOME</bdi> (۵۰۰ هزار)</span>
-                  <span><bdi>BULK15</bdi> (۱۵٪ عمده)</span>
-                </p>
-              </div>
-            )}
 
             {/* Totals */}
             <dl className="space-y-3 border-t border-border pt-4 text-[13px] sm:text-sm [&>div]:flex [&>div]:flex-wrap [&>div]:items-baseline [&>div]:gap-x-3 [&>div]:gap-y-1 [&_dd]:ms-auto [&_dd]:text-end [&_dd]:tabular-nums [&_dd]:[overflow-wrap:anywhere]">
