@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Link, navigate } from "@/lib/router";
 import { useCart, useHydrated, makeFormulationLine } from "@/lib/stores";
+import { requireLogin } from "@/lib/auth-guard";
 import { MobileCartBar } from "@/components/shared/mobile-cart-bar";
 import { products, getProductById } from "@/lib/data/products";
 import {
@@ -413,7 +414,11 @@ export function FormulationCalculatorPage() {
     </div>
   ) : (
     <button
-      onClick={() => requested && saveBatch(requested)}
+      onClick={() => {
+        /* adding a formulation batch to the cart requires a logged-in user */
+        if (!requireLogin()) return;
+        if (requested) saveBatch(requested);
+      }}
       disabled={!calc || !!requestError || shortages.length > 0}
       className="h-12 px-4 lg:w-full shrink-0 rounded-xl font-bold text-sm flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white disabled:bg-navy-100 disabled:text-navy-400"
     >
