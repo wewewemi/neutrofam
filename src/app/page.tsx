@@ -17,6 +17,7 @@ import { ProductDetailPage } from "@/components/pages/product-detail-page";
 import { CategoriesPage } from "@/components/pages/categories-page";
 import { CartPage } from "@/components/pages/cart-page";
 import { CheckoutPage } from "@/components/pages/checkout-page";
+import { AddressFormPage } from "@/components/pages/address-page";
 import { OrderSuccessPage, TrackOrderPage } from "@/components/pages/order-pages";
 import { AuthPage } from "@/components/pages/auth-page";
 import { AccountPage } from "@/components/pages/account-page";
@@ -54,10 +55,11 @@ function HomePage() {
 
 const routeTitles: [string, string][] = [
   ["/products", "فروشگاه محصولات"],
-  ["/formulations", "فرمولاسازی سفارشی"],
+  ["/formulations", "فرمولاسیون سفارشی"],
   ["/categories", "دسته‌بندی محصولات"],
   ["/cart", "سبد خرید"],
   ["/checkout", "تسویه حساب"],
+  ["/address", "افزودن آدرس"],
   ["/order-success", "ثبت سفارش"],
   ["/track-order", "پیگیری سفارش"],
   ["/login", "ورود"],
@@ -92,6 +94,7 @@ export default function Page() {
     if (path === "/categories") return <CategoriesPage />;
     if (path === "/cart") return <CartPage />;
     if (path === "/checkout") return <CheckoutPage />;
+    if (path === "/address/new" || path === "/address") return <AddressFormPage />;
     if (path === "/order-success") return <OrderSuccessPage />;
     if (path === "/track-order") return <TrackOrderPage />;
     if (path === "/login" || path === "/register") return <AuthPage />;
