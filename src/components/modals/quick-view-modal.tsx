@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X, ShoppingBag, Heart, FileDown, FlaskConical, Package, Building2, ArrowLeft } from "lucide-react";
 import { useUI } from "@/lib/stores/ui";
 import { useCart, useWishlist, useHydrated } from "@/lib/stores";
+import { requireLogin } from "@/lib/auth-guard";
 import { getProductById } from "@/lib/data/products";
 import { PackageStepper, QtyStepper } from "@/components/shared/product-card";
 import { formatNumberFa, stockStatusLabels } from "@/lib/format";
@@ -156,6 +157,10 @@ export function QuickViewModal() {
                   <button
                     onClick={() => {
                       if (isOut) return;
+                      /* adding to the cart requires a logged-in user;
+                         after login, land on the full product page since
+                         this modal's state does not survive navigation */
+                      if (!requireLogin(`/product/${product.slug}`)) return;
                       addLine({ productId: product.id, packageId: activePkgId, qty });
                       setQty(product.minOrderQty);
                     }}

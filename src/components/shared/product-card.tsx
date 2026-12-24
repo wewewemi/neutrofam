@@ -10,6 +10,7 @@ import { formatNumberFa, stockStatusLabels, badgeLabels } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Link } from "@/lib/router";
 import { useCart, useWishlist, useHydrated } from "@/lib/stores";
+import { requireLogin } from "@/lib/auth-guard";
 import { useUI } from "@/lib/stores/ui";
 import { DiscountBadge, Chip } from "@/components/shared/ui-bits";
 
@@ -39,6 +40,8 @@ function ProductCardBase({ product, className }: ProductCardProps) {
   const isOut = product.stockStatus === "out_of_stock";
 
   const handleAddToCart = () => {
+    /* adding to the cart requires a logged-in user */
+    if (!requireLogin()) return;
     addLine({ productId: product.id, packageId: product.packages[0].id, qty: product.minOrderQty });
   };
 
