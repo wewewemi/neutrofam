@@ -112,6 +112,22 @@ export interface UserProfile {
   createdAt: string;
 }
 
+/** Buyer information collected at checkout. Saved (keyed by phone) after
+    the first successful order and reused automatically for later checkouts,
+    so the customer is only asked for it once. */
+export interface BuyerInfo {
+  name: string;
+  phone: string;
+  email?: string;
+  companyName?: string;
+  province: string;
+  city: string;
+  postalCode?: string;
+  address: string;
+  /** ISO date of the last successful order that used this info */
+  updatedAt: string;
+}
+
 export interface OrderItemPayload {
   productId: string;
   productName: string;

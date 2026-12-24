@@ -159,11 +159,14 @@ export const useRecent = create<RecentState>()(
 /* Auth / user store                                                   */
 /* ------------------------------------------------------------------ */
 
-import type { UserProfile, Address } from "@/lib/types";
+import type { UserProfile, Address, BuyerInfo } from "@/lib/types";
 
 interface AuthState {
   user: UserProfile | null;
   addresses: Address[];
+  /** buyer info saved after each successful checkout, keyed by the
+      (normalized) buyer phone so returning customers are asked once */
+  buyerInfoByPhone: Record<string, BuyerInfo>;
   login: (user: UserProfile) => void;
   logout: () => void;
   updateUser: (patch: Partial<UserProfile>) => void;
@@ -171,6 +174,7 @@ interface AuthState {
   updateAddress: (address: Address) => void;
   removeAddress: (id: string) => void;
   setDefaultAddress: (id: string) => void;
+  saveBuyerInfo: (phone: string, info: BuyerInfo) => void;
 }
 
 export const useAuth = create<AuthState>()(
@@ -178,6 +182,7 @@ export const useAuth = create<AuthState>()(
     (set) => ({
       user: null,
       addresses: [],
+      buyerInfoByPhone: {},
       login: (user) => set({ user }),
       logout: () => set({ user: null }),
       updateUser: (patch) =>
@@ -200,6 +205,10 @@ export const useAuth = create<AuthState>()(
             ...a,
             isDefault: a.id === id,
           })),
+        })),
+      saveBuyerInfo: (phone, info) =>
+        set((state) => ({
+          buyerInfoByPhone: { ...state.buyerInfoByPhone, [phone]: info },
         })),
     }),
     { name: "nf-auth" }
