@@ -14,6 +14,7 @@ import {
   Loader2,
   Save,
   Landmark,
+  Pencil,
 } from "lucide-react";
 import { useCart, useAuth, useHydrated } from "@/lib/stores";
 import { getProductById, getPackage } from "@/lib/data/products";
@@ -27,12 +28,13 @@ import {
   normalizePhone,
   isValidPostalCode,
   toEn,
+  toFa,
   generateOrderCode,
 } from "@/lib/format";
 import { Breadcrumbs, EmptyState } from "@/components/shared/ui-bits";
 import { navigate } from "@/lib/router";
 import { cn } from "@/lib/utils";
-import type { OrderItemPayload } from "@/lib/types";
+import type { OrderItemPayload, BuyerInfo } from "@/lib/types";
 import { AnimatePresence, motion } from "framer-motion";
 
 interface FormState {
@@ -54,35 +56,46 @@ interface FormState {
 
 export function CheckoutPage() {
   const hydrated = useHydrated();
-  const user = useAuth((s) => (hydrated ? s.user : null));
 
   if (!hydrated) {
     return <div className="max-w-7xl mx-auto px-4 py-8"><div className="skeleton-shimmer h-64 rounded-2xl" /></div>;
   }
 
-  return <CheckoutForm initialUser={user} />;
+  return <CheckoutForm />;
 }
 
-function CheckoutForm({ initialUser }: { initialUser: ReturnType<typeof useAuth.getState>["user"] }) {
+function CheckoutForm() {
   const lines = useCart((s) => s.lines);
   const couponCode = useCart((s) => s.couponCode);
   const clearCart = useCart((s) => s.clearCart);
+  const user = useAuth((s) => s.user);
   const addresses = useAuth((s) => s.addresses);
   const addAddress = useAuth((s) => s.addAddress);
+  const buyerInfoByPhone = useAuth((s) => s.buyerInfoByPhone);
+  const saveBuyerInfo = useAuth((s) => s.saveBuyerInfo);
 
   const totals = useMemo(() => computeTotals(lines, couponCode), [lines, couponCode]);
 
+  /* Buyer info saved from a previous successful checkout (keyed by phone):
+     the customer is asked for it only the first time — later checkouts
+     show it as a read-only summary with an edit option. */
+  const savedBuyer: BuyerInfo | undefined = user?.phone
+    ? buyerInfoByPhone[user.phone]
+    : undefined;
+  const hasSavedBuyer = Boolean(savedBuyer);
+  const [editingBuyer, setEditingBuyer] = useState(false);
+
   const [form, setForm] = useState<FormState>(() => ({
-    name: initialUser?.name ?? "",
-    phone: initialUser?.phone ?? "",
-    email: initialUser?.email ?? "",
-    companyName: initialUser?.companyName ?? "",
-    province: "",
-    city: "",
-    postalCode: "",
-    address: "",
+    name: savedBuyer?.name ?? user?.name ?? "",
+    phone: savedBuyer?.phone ?? user?.phone ?? "",
+    email: savedBuyer?.email ?? user?.email ?? "",
+    companyName: savedBuyer?.companyName ?? user?.companyName ?? "",
+    province: savedBuyer?.province ?? "",
+    city: savedBuyer?.city ?? "",
+    postalCode: savedBuyer?.postalCode ?? "",
+    address: savedBuyer?.address ?? "",
     note: "",
-    saveAddress: Boolean(initialUser),
+    saveAddress: Boolean(user),
     invoiceRequest: false,
     shippingMethod: shippingMethods[0]?.id ?? "tipax",
     paymentMethod: "online",
@@ -135,6 +148,28 @@ function CheckoutForm({ initialUser }: { initialUser: ReturnType<typeof useAuth.
       address: a.fullAddress,
     }));
     setErrors({});
+    /* picking a saved address while the summary was collapsed opens the
+       form so the customer sees what was applied */
+    setEditingBuyer(true);
+  };
+
+  /* discard in-progress edits and restore the saved buyer info */
+  const cancelBuyerEdit = () => {
+    if (savedBuyer) {
+      setForm((f) => ({
+        ...f,
+        name: savedBuyer.name,
+        phone: savedBuyer.phone,
+        email: savedBuyer.email ?? "",
+        companyName: savedBuyer.companyName ?? "",
+        province: savedBuyer.province,
+        city: savedBuyer.city,
+        postalCode: savedBuyer.postalCode ?? "",
+        address: savedBuyer.address,
+      }));
+    }
+    setErrors({});
+    setEditingBuyer(false);
   };
 
   const validate = (): boolean => {
@@ -248,6 +283,9 @@ function CheckoutForm({ initialUser }: { initialUser: ReturnType<typeof useAuth.
     if (submitting) return;
     setSubmitError("");
     if (!validate()) {
+      /* if validation failed while the saved summary was collapsed, open
+         the form so the errors are visible */
+      if (hasSavedBuyer) setEditingBuyer(true);
       requestAnimationFrame(() => {
         document.querySelector("[data-checkout-error]")?.scrollIntoView({ behavior: "smooth", block: "center" });
       });
@@ -302,6 +340,23 @@ function CheckoutForm({ initialUser }: { initialUser: ReturnType<typeof useAuth.
         });
       }
 
+      /* persist buyer info for future checkouts — it is asked only the
+         first time; afterwards it prefills automatically */
+      if (user) {
+        const buyerPayload: BuyerInfo = {
+          name: form.name.trim(),
+          phone: normalizePhone(form.phone),
+          email: form.email.trim() || undefined,
+          companyName: form.companyName.trim() || undefined,
+          province: form.province,
+          city: form.city.trim(),
+          postalCode: form.postalCode ? toEn(form.postalCode).replace(/\D/g, "") : undefined,
+          address: form.address.trim(),
+          updatedAt: new Date().toISOString(),
+        };
+        saveBuyerInfo(buyerPayload.phone, buyerPayload);
+      }
+
       clearCart();
       setGatewayOpen(false);
       navigate(`/order-success?code=${encodeURIComponent(order.code)}`);
@@ -321,6 +376,47 @@ function CheckoutForm({ initialUser }: { initialUser: ReturnType<typeof useAuth.
       "w-full h-11 rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 transition-all bg-white",
       errors[key] ? "border-rose-400" : "border-input"
     );
+
+  /* per-order controls (note + toggles) — shared between the first-time
+     form and the returning-customer summary view */
+  const perOrderFields = (
+    <>
+      <div className="sm:col-span-3">
+        <label className="text-xs font-bold text-navy-600 mb-1.5 block">توضیحات سفارش (اختیاری)</label>
+        <textarea
+          value={form.note}
+          onChange={(e) => set("note", e.target.value)}
+          rows={2}
+          className="w-full rounded-xl border border-input px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 resize-none"
+          placeholder="مثلاً: تحویل ساعت کاری، هماهنگی قبل از ارسال با واحد انبار…"
+        />
+      </div>
+      <label className="sm:col-span-3 flex items-center gap-2.5 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={form.saveAddress}
+          onChange={(e) => set("saveAddress", e.target.checked)}
+          className="size-4 rounded accent-[#0d9488]"
+        />
+        <span className="text-[13px] text-navy-600 flex items-center gap-1.5">
+          <Save className="size-4 text-brand-600" />
+          ذخیره این آدرس در حساب کاربری من
+        </span>
+      </label>
+      <label className="sm:col-span-3 flex items-center gap-2.5 cursor-pointer">
+        <input
+          type="checkbox"
+          checked={form.invoiceRequest}
+          onChange={(e) => set("invoiceRequest", e.target.checked)}
+          className="size-4 rounded accent-[#0d9488]"
+        />
+        <span className="text-[13px] text-navy-600 flex items-center gap-1.5">
+          <Landmark className="size-4 text-brand-600" />
+          درخواست فاکتور رسمی
+        </span>
+      </label>
+    </>
+  );
 
   const paymentButton = (
     <button
@@ -366,7 +462,63 @@ function CheckoutForm({ initialUser }: { initialUser: ReturnType<typeof useAuth.
               <User className="size-4.5 text-brand-600" />
               اطلاعات خریدار
             </h2>
-            <p className="text-[12px] text-navy-400 mb-4">اطلاعات تماس برای هماهنگی ارسال سفارش</p>
+            <p className="text-[12px] text-navy-400 mb-4">
+              {savedBuyer && !editingBuyer
+                ? "از سفارش قبلی شما ذخیره شده و برای این سفارش استفاده می‌شود"
+                : "اطلاعات تماس برای هماهنگی ارسال سفارش"}
+            </p>
+
+            {savedBuyer && editingBuyer && (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5">
+                <p className="text-[12px] font-bold leading-6 text-amber-800">
+                  در حال ویرایش اطلاعات ذخیره‌شده؛ پس از ثبت سفارش، اطلاعات جدید ذخیره می‌شود.
+                </p>
+                <button
+                  onClick={cancelBuyerEdit}
+                  className="shrink-0 text-[12px] font-bold text-navy-500 underline underline-offset-4 transition-colors hover:text-navy-800"
+                >
+                  انصراف
+                </button>
+              </div>
+            )}
+
+            {savedBuyer && !editingBuyer ? (
+              /* returning customer — saved contact info, nothing to fill in */
+              <div className="rounded-xl border border-brand-200 bg-brand-50/50 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 space-y-1.5">
+                    <p className="text-sm font-bold text-navy-900">{savedBuyer.name}</p>
+                    <p className="flex items-center gap-1.5 text-[13px] text-navy-600" dir="ltr">
+                      <Phone className="size-3.5 shrink-0 text-navy-300" />
+                      {toFa(savedBuyer.phone)}
+                    </p>
+                    {savedBuyer.email && (
+                      <p className="flex items-center gap-1.5 text-[13px] text-navy-600" dir="ltr">
+                        <Mail className="size-3.5 shrink-0 text-navy-300" />
+                        {savedBuyer.email}
+                      </p>
+                    )}
+                    {savedBuyer.companyName && (
+                      <p className="flex items-center gap-1.5 text-[13px] text-navy-600">
+                        <Building2 className="size-3.5 shrink-0 text-navy-300" />
+                        {savedBuyer.companyName}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    onClick={() => setEditingBuyer(true)}
+                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-white px-3.5 text-[12px] font-bold text-navy-600 transition-colors hover:border-brand-400 hover:text-brand-700"
+                  >
+                    <Pencil className="size-3.5" />
+                    ویرایش
+                  </button>
+                </div>
+                <p className="mt-3 flex items-center gap-1.5 text-[11px] text-navy-400">
+                  <ShieldCheck className="size-3.5 shrink-0 text-brand-600" />
+                  این اطلاعات فقط بار اول از شما پرسیده شده و برای سفارش‌های بعدی ذخیره می‌شود.
+                </p>
+              </div>
+            ) : (
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-xs font-bold text-navy-600 mb-1.5 block">
@@ -427,6 +579,7 @@ function CheckoutForm({ initialUser }: { initialUser: ReturnType<typeof useAuth.
                 />
               </div>
             </div>
+            )}
           </section>
 
           {/* Saved addresses */}
@@ -472,7 +625,36 @@ function CheckoutForm({ initialUser }: { initialUser: ReturnType<typeof useAuth.
               <Truck className="size-4.5 text-brand-600" />
               آدرس تحویل
             </h2>
-            <p className="text-[12px] text-navy-400 mb-4">محصولات به این آدرس ارسال می‌شود</p>
+            <p className="text-[12px] text-navy-400 mb-4">
+              {savedBuyer && !editingBuyer
+                ? "آدرس تحویل از سفارش قبلی شما ذخیره شده است"
+                : "محصولات به این آدرس ارسال می‌شود"}
+            </p>
+            {savedBuyer && !editingBuyer ? (
+              <div className="grid sm:grid-cols-3 gap-4">
+                {/* returning customer — saved delivery address, nothing to fill in */}
+                <div className="sm:col-span-3 rounded-xl border border-brand-200 bg-brand-50/50 p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-1.5">
+                      <p className="flex flex-wrap items-center gap-1.5 text-[13px] font-bold text-navy-900">
+                        <MapPin className="size-4 shrink-0 text-brand-600" />
+                        {savedBuyer.province}، {savedBuyer.city}
+                        {savedBuyer.postalCode ? ` — کد پستی ${toFa(savedBuyer.postalCode)}` : ""}
+                      </p>
+                      <p className="text-[13px] leading-6 text-navy-600">{savedBuyer.address}</p>
+                    </div>
+                    <button
+                      onClick={() => setEditingBuyer(true)}
+                      className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-white px-3.5 text-[12px] font-bold text-navy-600 transition-colors hover:border-brand-400 hover:text-brand-700"
+                    >
+                      <Pencil className="size-3.5" />
+                      ویرایش آدرس
+                    </button>
+                  </div>
+                </div>
+                {perOrderFields}
+              </div>
+            ) : (
             <div className="grid sm:grid-cols-3 gap-4">
               <div>
                 <label className="text-xs font-bold text-navy-600 mb-1.5 block">
@@ -546,41 +728,9 @@ function CheckoutForm({ initialUser }: { initialUser: ReturnType<typeof useAuth.
                   </p>
                 )}
               </div>
-              <div className="sm:col-span-3">
-                <label className="text-xs font-bold text-navy-600 mb-1.5 block">توضیحات سفارش (اختیاری)</label>
-                <textarea
-                  value={form.note}
-                  onChange={(e) => set("note", e.target.value)}
-                  rows={2}
-                  className="w-full rounded-xl border border-input px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 resize-none"
-                  placeholder="مثلاً: تحویل ساعت کاری، هماهنگی قبل از ارسال با واحد انبار…"
-                />
-              </div>
-              <label className="sm:col-span-3 flex items-center gap-2.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={form.saveAddress}
-                  onChange={(e) => set("saveAddress", e.target.checked)}
-                  className="size-4 rounded accent-[#0d9488]"
-                />
-                <span className="text-[13px] text-navy-600 flex items-center gap-1.5">
-                  <Save className="size-4 text-brand-600" />
-                  ذخیره این آدرس در حساب کاربری من
-                </span>
-              </label>
-              <label className="sm:col-span-3 flex items-center gap-2.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={form.invoiceRequest}
-                  onChange={(e) => set("invoiceRequest", e.target.checked)}
-                  className="size-4 rounded accent-[#0d9488]"
-                />
-                <span className="text-[13px] text-navy-600 flex items-center gap-1.5">
-                  <Landmark className="size-4 text-brand-600" />
-                  درخواست فاکتور رسمی
-                </span>
-              </label>
+              {perOrderFields}
             </div>
+            )}
           </section>
 
           {/* Shipping method */}
