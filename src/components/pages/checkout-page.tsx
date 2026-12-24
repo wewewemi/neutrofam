@@ -188,7 +188,10 @@ function CheckoutForm() {
     const errs: Partial<Record<keyof FormState, string>> = {};
     if (!form.name.trim()) errs.name = "نام و نام خانوادگی الزامی است";
     if (!isValidIranPhone(form.phone)) errs.phone = "شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹)";
-    if (form.email && !/^\s@]+@\s@]+\.\s@]+$/.test(form.email)) errs.email = "ایمیل معتبر نیست";
+    /* email pattern spelled with lookaheads: any run of non-space,
+       non-@ characters around @ and a dot (equivalent to a caret-class
+       of non-space non-@, which some tooling strips in transit) */
+    if (form.email && !/^(?:(?=\S)(?!@).)+@(?:(?=\S)(?!@).)+\.(?:(?=\S)(?!@).)+$/.test(form.email)) errs.email = "ایمیل معتبر نیست";
     if (!selectedAddress) errs.selectedAddressId = "آدرس تحویل انتخاب نشده است";
     if (!form.shippingMethod) errs.shippingMethod = "روش ارسال را انتخاب کنید";
     if (!form.paymentMethod) errs.paymentMethod = "روش پرداخت را انتخاب کنید";
