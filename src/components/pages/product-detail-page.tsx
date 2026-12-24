@@ -148,18 +148,18 @@ function ProductDetailBody({ product }: { product: Product }) {
     setOrigin(`${x}% ${y}%`);
   };
 
-  /* Desktop control (lg+) — prominent add-to-cart button that faces the
-     price across the buy box; once the item is in the cart it swaps for a
-     qty stepper (size lg = exact h-11 fit) in the same slot. */
+  /* Desktop control (lg+) — full-width, highly prominent add-to-cart button
+     at the top of the purchase card; once the item is in the cart it swaps
+     for a qty stepper (size lg = exact h-11 fit) in the same slot. */
   const purchaseAction = cartLine ? (
-    <PackageStepper product={product} packageId={pkg.id} qty={qty} size="lg" className="h-11" />
+    <PackageStepper product={product} packageId={pkg.id} qty={qty} size="lg" fullWidth className="h-11" />
   ) : (
     <motion.button
       type="button"
       onClick={handleAddToCart}
       disabled={isOut}
       whileTap={{ scale: 0.97 }}
-      className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-7 text-[15px] font-bold text-white shadow-lg shadow-brand-600/25 hover:bg-brand-700 disabled:bg-navy-100 disabled:text-navy-400 disabled:shadow-none"
+      className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-bold text-white shadow-lg shadow-brand-600/25 hover:bg-brand-700 disabled:bg-navy-100 disabled:text-navy-400 disabled:shadow-none"
     >
       <ShoppingBag className="size-5" />
       {isOut ? "ناموجود" : "افزودن به سبد خرید"}
@@ -231,44 +231,73 @@ function ProductDetailBody({ product }: { product: Product }) {
     </div>
   );
 
-  /* Desktop buy box (lg+) — the payable amount sits at the far (left) edge
-     of the card with the prominent add/stepper control facing it, and the
-     trust items (shipping / COA & SDS / expert support) form one strip
-     directly under the price. On mobile the price and the control live in
-     the fixed bottom bar above the bottom navigation. */
-  const buyBox = (
-    <div className="hidden lg:block rounded-2xl border border-border bg-white card-shadow p-5">
-      <div className="flex items-center justify-between gap-6">
-        <div className="shrink-0">{purchaseAction}</div>
-        <div className="min-w-0">
-          <p className="text-xs font-bold text-navy-500">مبلغ قابل پرداخت</p>
-          <div className="mt-1.5 flex items-baseline gap-1.5">
-            {pkg.oldPrice && pkg.oldPrice > pkg.price && (
-              <span className="text-xs text-navy-300 line-through">
-                {formatNumberFa(pkg.oldPrice * qty)}
-              </span>
-            )}
-            <span className="truncate text-lg font-extrabold text-navy-900 tabular-nums">
-              {formatNumberFa(pkg.price * qty)}
-            </span>
-            <span className="shrink-0 text-xs font-bold text-navy-500">تومان</span>
-          </div>
+  /* Desktop purchase card (lg+) — the narrow sticky column on the far (left)
+     edge, following the reference layout: payable amount on top (old price
+     and discount badge above the big figure), the full-width prominent
+     add-to-cart control under it, the service rows (shipping / COA & SDS /
+     expert support) after a dashed divider, and the wishlist button at the
+     bottom. On mobile the price and the control live in the fixed bottom
+     bar above the bottom navigation. */
+  const purchaseCard = (
+    <div className="rounded-2xl border border-border bg-white card-shadow p-5">
+      <p className="text-xs font-bold text-navy-500">مبلغ قابل پرداخت</p>
+      {pkg.oldPrice && pkg.oldPrice > pkg.price && discountPercent > 0 && (
+        <div className="mt-1.5 flex items-center gap-2">
+          <span className="text-[13px] text-navy-300 line-through">
+            {formatNumberFa(pkg.oldPrice * qty)}
+          </span>
+          <DiscountBadge percent={discountPercent} />
         </div>
+      )}
+      <div className="mt-1.5 flex items-baseline gap-1.5">
+        <span className="text-xl font-extrabold text-navy-900 tabular-nums">
+          {formatNumberFa(pkg.price * qty)}
+        </span>
+        <span className="shrink-0 text-xs font-bold text-navy-500">تومان</span>
       </div>
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-dashed border-border pt-4">
+      <div className="mt-4">{purchaseAction}</div>
+      <div className="mt-4 border-t border-dashed border-border pt-1">
         {[
           { icon: Truck, label: "ارسال سراسری" },
           { icon: ShieldCheck, label: "COA و SDS" },
           { icon: ClipboardCheck, label: "پشتیبانی تخصصی" },
         ].map((t) => (
-          <div key={t.label} className="flex items-center gap-1.5">
-            <t.icon className="size-4 shrink-0 text-brand-600" />
-            <span className="whitespace-nowrap text-xs font-bold text-navy-600">{t.label}</span>
+          <div key={t.label} className="flex items-center justify-between py-2.5">
+            <span className="text-[13px] font-bold text-navy-700">{t.label}</span>
+            <t.icon className="size-4.5 shrink-0 text-brand-600" aria-hidden />
           </div>
         ))}
       </div>
+      <button
+        type="button"
+        onClick={() => toggleWish(product.id)}
+        className={cn(
+          "mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border text-[13px] font-bold transition-colors touch-manipulation",
+          wished
+            ? "border-rose-200 bg-rose-50 text-rose-600"
+            : "border-border bg-white text-navy-600 hover:border-rose-200 hover:text-rose-500"
+        )}
+      >
+        <Heart className={cn("size-4.5", wished && "fill-current")} aria-hidden />
+        {wished ? "در علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
+      </button>
     </div>
   );
+
+  /* Key-features tiles (ویژگی‌های شاخص) for the desktop info card — the same
+     2-column grid the reference layout shows inside its middle card. Hidden
+     on mobile/tablet where these details stay inside the tabs. */
+  const keyFeatures: { label: string; value: string; ltr?: boolean }[] = [
+    { label: "شکل ظاهری", value: product.appearance },
+    { label: "درجه خلوص", value: product.purity ?? "طبق گواهی آنالیز" },
+    { label: "مبدأ", value: product.origin },
+  ];
+  if (product.formula && product.formula !== "—") {
+    keyFeatures.push({ label: "فرمول شیمیایی", value: product.formula, ltr: true });
+  }
+  if (product.casNumber && product.casNumber !== "—") {
+    keyFeatures.push({ label: "شماره CAS", value: product.casNumber, ltr: true });
+  }
 
   const TABS = [
     { id: "desc", label: "توضیحات", full: "توضیحات محصول", icon: Info },
@@ -288,14 +317,21 @@ function ProductDetailBody({ product }: { product: Product }) {
         ]}
       />
 
-      <div className="flex flex-col lg:flex-row lg:items-start gap-5 sm:gap-6 lg:gap-8">
-        {/* Info column — left on desktop (second in RTL flow), below the gallery on mobile */}
-        <div className="order-2 flex-1 min-w-0">
+      {/* Three-column desktop grid following the reference layout — RTL flow:
+          gallery first (right), info card second (middle), purchase card
+          third (left); the details tabs span the full width below. On mobile
+          everything stacks in the same order (gallery, info, tabs). */}
+      <div className="flex flex-col gap-5 sm:gap-6 lg:grid lg:grid-cols-[30%_minmax(0,1fr)_270px] xl:grid-cols-[30%_minmax(0,1fr)_300px] lg:items-start lg:gap-8">
+        {/* Info card — middle column on desktop (second in RTL flow), below
+            the gallery on mobile. On lg+ it becomes the white middle card of
+            the reference layout: title on top, then the identity rows, the
+            variant box and the key-features grid. */}
+        <div className="order-2 min-w-0 lg:rounded-2xl lg:border lg:border-border lg:bg-white lg:card-shadow lg:p-6">
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.05, ease: EASE }}
-            className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-3"
+            className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-3 lg:hidden"
           >
             {product.formula && product.formula !== "—" && (
               <Chip dir="ltr">
@@ -329,7 +365,7 @@ function ProductDetailBody({ product }: { product: Product }) {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.15, ease: EASE }}
-            className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 mt-3.5 sm:mt-4"
+            className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 mt-3.5 sm:mt-4 lg:border-b lg:border-border lg:pb-4"
           >
             <span className="flex items-center gap-1.5 text-sm">
               <span className="flex items-center" aria-hidden>
@@ -372,7 +408,7 @@ function ProductDetailBody({ product }: { product: Product }) {
           </motion.p>
 
           {/* Trust row — mobile/tablet only; on desktop (lg+) the same three
-              items render as one strip inside the buy box, under the price. */}
+              items render as service rows inside the purchase card. */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -394,9 +430,9 @@ function ProductDetailBody({ product }: { product: Product }) {
             ))}
           </motion.div>
 
-          {/* Package selection — its own card; on desktop (lg+) the buy box
-              (CTA + payable amount + trust strip) sits below it as a separate
-              card, while on mobile the price and the add/stepper control
+          {/* Package selection — the variant box; on desktop (lg+) it sits
+              inside the info card like the warranty box of the reference
+              layout, while on mobile the price and the add/stepper control
               live in the fixed bottom bar above the bottom nav. */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -407,225 +443,44 @@ function ProductDetailBody({ product }: { product: Product }) {
             {packageSelector}
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.35, ease: EASE }}
-            className="mt-4 hidden lg:block"
-          >
-            {buyBox}
-          </motion.div>
-
-          {/* Details tabs */}
-          <motion.section
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, ease: EASE }}
-            className="mt-8 sm:mt-10 lg:mt-12"
-            aria-label="جزئیات محصول"
-          >
-            <div className="rounded-2xl sm:rounded-3xl border border-border bg-white card-shadow overflow-hidden">
+          {/* Key-features grid — desktop (lg+) only, the same 2-column tiles
+              the reference layout shows at the bottom of its info card. */}
+          <div className="hidden lg:grid grid-cols-2 gap-2 mt-6">
+            {keyFeatures.map((f) => (
               <div
-                className="relative flex overflow-x-auto no-scrollbar border-b border-border bg-navy-50/50 snap-x snap-mandatory"
-                role="tablist"
-                aria-orientation="horizontal"
+                key={f.label}
+                className="rounded-xl border border-border bg-navy-50/40 px-3.5 py-2.5"
               >
-                {TABS.map((t) => (
-                  <button
-                    key={t.id}
-                    onClick={() => setTab(t.id)}
-                    className={cn(
-                      "relative snap-start flex flex-1 sm:flex-none items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-3.5 sm:py-4 text-[12.5px] sm:text-sm font-bold whitespace-nowrap transition-colors border-b-2 -mb-px touch-manipulation min-w-[4.75rem]",
-                      tab === t.id
-                        ? "text-brand-700 border-transparent bg-white"
-                        : "text-navy-500 border-transparent hover:text-navy-800"
-                    )}
-                    aria-selected={tab === t.id}
-                    aria-label={t.full}
-                    role="tab"
-                  >
-                    <t.icon className="size-3.5 sm:size-4 shrink-0" aria-hidden />
-                    <span className="sm:hidden">{t.label}</span>
-                    <span className="hidden sm:inline">{t.full}</span>
-                    {tab === t.id && (
-                      <motion.span
-                        layoutId="pdp-tab-underline"
-                        transition={{ type: "spring", stiffness: 500, damping: 42 }}
-                        className="absolute bottom-0 inset-x-2 sm:inset-x-4 h-0.5 rounded-full bg-brand-600"
-                        aria-hidden
-                      />
-                    )}
-                  </button>
-                ))}
+                <p className="text-[11px] font-bold text-navy-400">{f.label}</p>
+                <p
+                  className="mt-0.5 text-[13px] font-bold text-navy-900 leading-6"
+                  dir={f.ltr ? "ltr" : "auto"}
+                >
+                  {f.value}
+                </p>
               </div>
-
-              <div className="p-4 sm:p-5 md:p-7 min-h-[220px] sm:min-h-[260px]">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={tab}
-                    role="tabpanel"
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.18, ease: "easeOut" }}
-                  >
-                    {tab === "desc" && (
-                      <div className="space-y-5">
-                        <p className="text-[13.5px] sm:text-[14px] text-navy-700 leading-8 sm:leading-9 text-pretty">
-                          {product.description}
-                        </p>
-                        <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                          <div className="rounded-xl bg-navy-50 p-3.5 sm:p-4">
-                            <p className="text-[11px] sm:text-xs font-bold text-navy-500 mb-1">شکل ظاهری</p>
-                            <p className="text-[13px] sm:text-sm font-bold text-navy-900 leading-6">{product.appearance}</p>
-                          </div>
-                          <div className="rounded-xl bg-navy-50 p-3.5 sm:p-4">
-                            <p className="text-[11px] sm:text-xs font-bold text-navy-500 mb-1">درجه خلوص</p>
-                            <p className="text-[13px] sm:text-sm font-bold text-navy-900 leading-6">
-                              {product.purity ?? "طبق گواهی آنالیز"}
-                            </p>
-                          </div>
-                        </div>
-                        <p className="text-[11.5px] sm:text-[12px] text-navy-500 leading-6 rounded-xl bg-amber-50 border border-amber-100 p-3 sm:p-3.5">
-                          توجه: اطلاعات این صفحه مربوط به نسخه نمایشی نوتروفام است و جنبه نمونه دارد.
-                          پیش از استفاده، مشخصات فنی دقیق محصول را از کارشناسان فروش استعلام کنید.
-                        </p>
-                      </div>
-                    )}
-
-                    {tab === "specs" && (
-                      <>
-                        {/* Mobile: stacked definition rows */}
-                        <dl className="sm:hidden divide-y divide-border rounded-xl border border-border overflow-hidden">
-                          {product.specs.map((row, i) => (
-                            <div
-                              key={i}
-                              className={cn("px-3.5 py-3 space-y-1", i % 2 === 0 ? "bg-navy-50/50" : "bg-white")}
-                            >
-                              <dt className="text-[11px] font-bold text-navy-500">{row.label}</dt>
-                              <dd className="text-[13px] font-semibold text-navy-800 leading-6" dir="auto">
-                                {row.value}
-                              </dd>
-                            </div>
-                          ))}
-                          {product.formula && product.formula !== "—" && (
-                            <div className="px-3.5 py-3 space-y-1 bg-navy-50/50">
-                              <dt className="text-[11px] font-bold text-navy-500">فرمول شیمیایی</dt>
-                              <dd className="text-[13px] font-semibold text-navy-800 text-end" dir="ltr">
-                                {product.formula}
-                              </dd>
-                            </div>
-                          )}
-                          {product.casNumber && product.casNumber !== "—" && (
-                            <div className="px-3.5 py-3 space-y-1 bg-white">
-                              <dt className="text-[11px] font-bold text-navy-500">شماره CAS</dt>
-                              <dd className="text-[13px] font-semibold text-navy-800 text-end" dir="ltr">
-                                {product.casNumber}
-                              </dd>
-                            </div>
-                          )}
-                        </dl>
-
-                        {/* Desktop: table */}
-                        <div className="hidden sm:block overflow-hidden rounded-xl border border-border">
-                          <table className="w-full text-sm">
-                            <tbody>
-                              {product.specs.map((row, i) => (
-                                <tr key={i} className={cn(i % 2 === 0 ? "bg-navy-50/50" : "bg-white")}>
-                                  <th scope="row" className="px-4 py-3 font-bold text-navy-700 w-[34%] text-start">
-                                    {row.label}
-                                  </th>
-                                  <td className="px-4 py-3 text-navy-600" dir="auto">
-                                    {row.value}
-                                  </td>
-                                </tr>
-                              ))}
-                              {product.formula && product.formula !== "—" && (
-                                <tr className="bg-navy-50/50">
-                                  <th scope="row" className="px-4 py-3 font-bold text-navy-700 text-start">
-                                    فرمول شیمیایی
-                                  </th>
-                                  <td className="px-4 py-3 text-end" dir="ltr">
-                                    {product.formula}
-                                  </td>
-                                </tr>
-                              )}
-                              {product.casNumber && product.casNumber !== "—" && (
-                                <tr className="bg-white">
-                                  <th scope="row" className="px-4 py-3 font-bold text-navy-700 text-start">
-                                    شماره CAS
-                                  </th>
-                                  <td className="px-4 py-3 text-end" dir="ltr">
-                                    {product.casNumber}
-                                  </td>
-                                </tr>
-                              )}
-                            </tbody>
-                          </table>
-                        </div>
-                      </>
-                    )}
-
-                    {tab === "apps" && (
-                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
-                        {product.applications.map((app, i) => (
-                          <li
-                            key={i}
-                            className="flex items-start gap-2.5 sm:gap-3 rounded-xl border border-border bg-navy-50/40 p-3.5 sm:p-4"
-                          >
-                            <span className="size-6 sm:size-7 rounded-lg bg-brand-600 text-white flex items-center justify-center shrink-0 text-[11px] sm:text-xs font-extrabold mt-0.5">
-                              {(i + 1).toLocaleString("fa-IR")}
-                            </span>
-                            <span className="text-[13px] sm:text-[13.5px] font-semibold text-navy-700 leading-7">
-                              {app}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    {tab === "docs" && (
-                      <div className="space-y-2.5 sm:space-y-3">
-                        {product.documents.map((doc, i) => (
-                          <a
-                            key={i}
-                            href={doc.url}
-                            download
-                            className="flex items-center gap-3 sm:gap-4 rounded-xl border border-border bg-navy-50/40 hover:border-brand-400 hover:bg-brand-50/50 p-3 sm:p-4 transition-colors group"
-                          >
-                            <span className="size-10 sm:size-12 rounded-xl bg-navy-900 text-brand-300 flex items-center justify-center shrink-0 group-hover:bg-brand-600 group-hover:text-white transition-colors">
-                              <FileDown className="size-4.5 sm:size-5" aria-hidden />
-                            </span>
-                            <span className="flex-1 min-w-0">
-                              <span className="block font-bold text-navy-900 text-[13px] sm:text-sm truncate">
-                                {doc.name}
-                              </span>
-                              <span className="block text-[11px] sm:text-[12px] text-navy-400 mt-0.5">
-                                {doc.type} • {doc.size} • PDF
-                              </span>
-                            </span>
-                            <span className="text-[11px] sm:text-[12px] font-bold text-brand-700 shrink-0">
-                              دانلود
-                            </span>
-                          </a>
-                        ))}
-                        <p className="text-[11.5px] sm:text-[12px] text-navy-400 leading-6 pt-1">
-                          برای دریافت نسخه رسمی مهر و امضاشده مدارک فنی، از طریق صفحه تماس درخواست دهید.
-                          (اسناد نمونه نمایشی هستند)
-                        </p>
-                      </div>
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-            </div>
-          </motion.section>
+            ))}
+          </div>
         </div>
 
-        {/* Gallery — right on desktop (first in RTL flow), on top for mobile.
-            The purchase card no longer sits here; it moved to the left info column. */}
-        <div className="order-1 lg:w-[38%] shrink-0 lg:sticky lg:top-24 self-start space-y-5 w-full">
+        {/* Purchase card — left column on desktop (third in RTL flow), the
+            narrow sticky card of the reference layout: price on top, the
+            prominent full-width add-to-cart control, service rows and the
+            wishlist button. Hidden below lg where the fixed bottom bar
+            carries the price and the action. */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.35, ease: EASE }}
+          className="order-3 hidden lg:block lg:sticky lg:top-24 self-start"
+        >
+          {purchaseCard}
+        </motion.div>
+
+        {/* Gallery — right column on desktop (first in RTL flow), on top for
+            mobile. The wishlist heart shows here below lg only; on desktop it
+            lives in the purchase card. */}
+        <div className="order-1 w-full lg:sticky lg:top-24 self-start space-y-5">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -676,7 +531,7 @@ function ProductDetailBody({ product }: { product: Product }) {
                 }}
                 aria-label={wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
                 className={cn(
-                  "absolute top-3 left-3 sm:top-4 sm:left-4 size-11 rounded-full shadow-sm border flex items-center justify-center transition-colors touch-manipulation",
+                  "absolute top-3 left-3 sm:top-4 sm:left-4 size-11 rounded-full shadow-sm border flex items-center justify-center transition-colors touch-manipulation lg:hidden",
                   wished ? "border-rose-200 bg-rose-50 text-rose-600" : "border-border bg-white text-navy-500 hover:text-rose-500"
                 )}
               >
@@ -725,6 +580,214 @@ function ProductDetailBody({ product }: { product: Product }) {
           </motion.div>
 
         </div>
+
+        {/* Details tabs — a direct child of the desktop grid so they span
+            the full width below the three columns, like the reference
+            layout's tab row; order-4 keeps them last on mobile too. */}
+        <motion.section
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.5, ease: EASE }}
+          className="order-4 mt-3 sm:mt-4 lg:mt-0 lg:col-span-3"
+          aria-label="جزئیات محصول"
+        >
+          <div className="rounded-2xl sm:rounded-3xl border border-border bg-white card-shadow overflow-hidden">
+            <div
+              className="relative flex overflow-x-auto no-scrollbar border-b border-border bg-navy-50/50 snap-x snap-mandatory lg:bg-transparent"
+              role="tablist"
+              aria-orientation="horizontal"
+            >
+              {TABS.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setTab(t.id)}
+                  className={cn(
+                    "relative snap-start flex flex-1 sm:flex-none items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-3.5 sm:py-4 text-[12.5px] sm:text-sm font-bold whitespace-nowrap transition-colors border-b-2 -mb-px touch-manipulation min-w-[4.75rem]",
+                    tab === t.id
+                      ? "text-brand-700 border-transparent bg-white"
+                      : "text-navy-500 border-transparent hover:text-navy-800"
+                  )}
+                  aria-selected={tab === t.id}
+                  aria-label={t.full}
+                  role="tab"
+                >
+                  <t.icon className="size-3.5 sm:size-4 shrink-0" aria-hidden />
+                  <span className="sm:hidden">{t.label}</span>
+                  <span className="hidden sm:inline">{t.full}</span>
+                  {tab === t.id && (
+                    <motion.span
+                      layoutId="pdp-tab-underline"
+                      transition={{ type: "spring", stiffness: 500, damping: 42 }}
+                      className="absolute bottom-0 inset-x-2 sm:inset-x-4 h-0.5 rounded-full bg-brand-600"
+                      aria-hidden
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+
+            <div className="p-4 sm:p-5 md:p-7 min-h-[220px] sm:min-h-[260px]">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={tab}
+                  role="tabpanel"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.18, ease: "easeOut" }}
+                >
+                  {tab === "desc" && (
+                    <div className="space-y-5">
+                      <p className="text-[13.5px] sm:text-[14px] text-navy-700 leading-8 sm:leading-9 text-pretty">
+                        {product.description}
+                      </p>
+                      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                        <div className="rounded-xl bg-navy-50 p-3.5 sm:p-4">
+                          <p className="text-[11px] sm:text-xs font-bold text-navy-500 mb-1">شکل ظاهری</p>
+                          <p className="text-[13px] sm:text-sm font-bold text-navy-900 leading-6">{product.appearance}</p>
+                        </div>
+                        <div className="rounded-xl bg-navy-50 p-3.5 sm:p-4">
+                          <p className="text-[11px] sm:text-xs font-bold text-navy-500 mb-1">درجه خلوص</p>
+                          <p className="text-[13px] sm:text-sm font-bold text-navy-900 leading-6">
+                            {product.purity ?? "طبق گواهی آنالیز"}
+                          </p>
+                        </div>
+                      </div>
+                      <p className="text-[11.5px] sm:text-[12px] text-navy-500 leading-6 rounded-xl bg-amber-50 border border-amber-100 p-3 sm:p-3.5">
+                        توجه: اطلاعات این صفحه مربوط به نسخه نمایشی نوتروفام است و جنبه نمونه دارد.
+                        پیش از استفاده، مشخصات فنی دقیق محصول را از کارشناسان فروش استعلام کنید.
+                      </p>
+                    </div>
+                  )}
+
+                  {tab === "specs" && (
+                    <>
+                      {/* Mobile: stacked definition rows */}
+                      <dl className="sm:hidden divide-y divide-border rounded-xl border border-border overflow-hidden">
+                        {product.specs.map((row, i) => (
+                          <div
+                            key={i}
+                            className={cn("px-3.5 py-3 space-y-1", i % 2 === 0 ? "bg-navy-50/50" : "bg-white")}
+                          >
+                            <dt className="text-[11px] font-bold text-navy-500">{row.label}</dt>
+                            <dd className="text-[13px] font-semibold text-navy-800 leading-6" dir="auto">
+                              {row.value}
+                            </dd>
+                          </div>
+                        ))}
+                        {product.formula && product.formula !== "—" && (
+                          <div className="px-3.5 py-3 space-y-1 bg-navy-50/50">
+                            <dt className="text-[11px] font-bold text-navy-500">فرمول شیمیایی</dt>
+                            <dd className="text-[13px] font-semibold text-navy-800 text-end" dir="ltr">
+                              {product.formula}
+                            </dd>
+                          </div>
+                        )}
+                        {product.casNumber && product.casNumber !== "—" && (
+                          <div className="px-3.5 py-3 space-y-1 bg-white">
+                            <dt className="text-[11px] font-bold text-navy-500">شماره CAS</dt>
+                            <dd className="text-[13px] font-semibold text-navy-800 text-end" dir="ltr">
+                              {product.casNumber}
+                            </dd>
+                          </div>
+                        )}
+                      </dl>
+
+                      {/* Desktop: table */}
+                      <div className="hidden sm:block overflow-hidden rounded-xl border border-border">
+                        <table className="w-full text-sm">
+                          <tbody>
+                            {product.specs.map((row, i) => (
+                              <tr key={i} className={cn(i % 2 === 0 ? "bg-navy-50/50" : "bg-white")}>
+                                <th scope="row" className="px-4 py-3 font-bold text-navy-700 w-[34%] text-start">
+                                  {row.label}
+                                </th>
+                                <td className="px-4 py-3 text-navy-600" dir="auto">
+                                  {row.value}
+                                </td>
+                              </tr>
+                            ))}
+                            {product.formula && product.formula !== "—" && (
+                              <tr className="bg-navy-50/50">
+                                <th scope="row" className="px-4 py-3 font-bold text-navy-700 text-start">
+                                  فرمول شیمیایی
+                                </th>
+                                <td className="px-4 py-3 text-end" dir="ltr">
+                                  {product.formula}
+                                </td>
+                              </tr>
+                            )}
+                            {product.casNumber && product.casNumber !== "—" && (
+                              <tr className="bg-white">
+                                <th scope="row" className="px-4 py-3 font-bold text-navy-700 text-start">
+                                  شماره CAS
+                                </th>
+                                <td className="px-4 py-3 text-end" dir="ltr">
+                                  {product.casNumber}
+                                </td>
+                              </tr>
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  )}
+
+                  {tab === "apps" && (
+                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                      {product.applications.map((app, i) => (
+                        <li
+                          key={i}
+                          className="flex items-start gap-2.5 sm:gap-3 rounded-xl border border-border bg-navy-50/40 p-3.5 sm:p-4"
+                        >
+                          <span className="size-6 sm:size-7 rounded-lg bg-brand-600 text-white flex items-center justify-center shrink-0 text-[11px] sm:text-xs font-extrabold mt-0.5">
+                            {(i + 1).toLocaleString("fa-IR")}
+                          </span>
+                          <span className="text-[13px] sm:text-[13.5px] font-semibold text-navy-700 leading-7">
+                            {app}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  {tab === "docs" && (
+                    <div className="space-y-2.5 sm:space-y-3">
+                      {product.documents.map((doc, i) => (
+                        <a
+                          key={i}
+                          href={doc.url}
+                          download
+                          className="flex items-center gap-3 sm:gap-4 rounded-xl border border-border bg-navy-50/40 hover:border-brand-400 hover:bg-brand-50/50 p-3 sm:p-4 transition-colors group"
+                        >
+                          <span className="size-10 sm:size-12 rounded-xl bg-navy-900 text-brand-300 flex items-center justify-center shrink-0 group-hover:bg-brand-600 group-hover:text-white transition-colors">
+                            <FileDown className="size-4.5 sm:size-5" aria-hidden />
+                          </span>
+                          <span className="flex-1 min-w-0">
+                            <span className="block font-bold text-navy-900 text-[13px] sm:text-sm truncate">
+                              {doc.name}
+                            </span>
+                            <span className="block text-[11px] sm:text-[12px] text-navy-400 mt-0.5">
+                              {doc.type} • {doc.size} • PDF
+                            </span>
+                          </span>
+                          <span className="text-[11px] sm:text-[12px] font-bold text-brand-700 shrink-0">
+                            دانلود
+                          </span>
+                        </a>
+                      ))}
+                      <p className="text-[11.5px] sm:text-[12px] text-navy-400 leading-6 pt-1">
+                        برای دریافت نسخه رسمی مهر و امضاشده مدارک فنی، از طریق صفحه تماس درخواست دهید.
+                        (اسناد نمونه نمایشی هستند)
+                      </p>
+                    </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+        </motion.section>
       </div>
 
       <MobileCartBar amount={pkg.price * qty} caption={`${formatNumberFa(qty)} × ${pkg.label}`}>
