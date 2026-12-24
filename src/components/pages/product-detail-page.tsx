@@ -148,21 +148,21 @@ function ProductDetailBody({ product }: { product: Product }) {
     setOrigin(`${x}% ${y}%`);
   };
 
-  /* Desktop control (lg+) — compact, content-sized button that sits beside
-     the price in the buy box; once the item is in the cart it swaps for a
-     compact qty stepper in the same slot. */
+  /* Desktop control (lg+) — prominent add-to-cart button that faces the
+     price across the buy box; once the item is in the cart it swaps for a
+     qty stepper (size lg = exact h-11 fit) in the same slot. */
   const purchaseAction = cartLine ? (
-    <PackageStepper product={product} packageId={pkg.id} qty={qty} size="md" className="h-10" />
+    <PackageStepper product={product} packageId={pkg.id} qty={qty} size="lg" className="h-11" />
   ) : (
     <motion.button
       type="button"
       onClick={handleAddToCart}
       disabled={isOut}
       whileTap={{ scale: 0.97 }}
-      className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-sm font-bold text-white hover:bg-brand-700 disabled:bg-navy-100 disabled:text-navy-400"
+      className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-7 text-[15px] font-bold text-white shadow-lg shadow-brand-600/25 hover:bg-brand-700 disabled:bg-navy-100 disabled:text-navy-400 disabled:shadow-none"
     >
-      <ShoppingBag className="size-4" />
-      {isOut ? "ناموجود" : "افزودن به سبد"}
+      <ShoppingBag className="size-5" />
+      {isOut ? "ناموجود" : "افزودن به سبد خرید"}
     </motion.button>
   );
 
@@ -231,26 +231,42 @@ function ProductDetailBody({ product }: { product: Product }) {
     </div>
   );
 
-  /* Desktop buy box (lg+) — payable amount for the selected package beside
-     a compact, content-sized add/stepper control. On mobile the price and
-     the control live in the fixed bottom bar above the bottom navigation. */
+  /* Desktop buy box (lg+) — the payable amount sits at the far (left) edge
+     of the card with the prominent add/stepper control facing it, and the
+     trust items (shipping / COA & SDS / expert support) form one strip
+     directly under the price. On mobile the price and the control live in
+     the fixed bottom bar above the bottom navigation. */
   const buyBox = (
-    <div className="hidden lg:flex items-center justify-between gap-6 rounded-2xl border border-border bg-white card-shadow p-5">
-      <div className="min-w-0">
-        <p className="text-xs font-bold text-navy-500">مبلغ قابل پرداخت</p>
-        <div className="mt-1.5 flex items-baseline gap-1.5">
-          {pkg.oldPrice && pkg.oldPrice > pkg.price && (
-            <span className="text-xs text-navy-300 line-through">
-              {formatNumberFa(pkg.oldPrice * qty)}
+    <div className="hidden lg:block rounded-2xl border border-border bg-white card-shadow p-5">
+      <div className="flex items-center justify-between gap-6">
+        <div className="shrink-0">{purchaseAction}</div>
+        <div className="min-w-0">
+          <p className="text-xs font-bold text-navy-500">مبلغ قابل پرداخت</p>
+          <div className="mt-1.5 flex items-baseline gap-1.5">
+            {pkg.oldPrice && pkg.oldPrice > pkg.price && (
+              <span className="text-xs text-navy-300 line-through">
+                {formatNumberFa(pkg.oldPrice * qty)}
+              </span>
+            )}
+            <span className="truncate text-lg font-extrabold text-navy-900 tabular-nums">
+              {formatNumberFa(pkg.price * qty)}
             </span>
-          )}
-          <span className="truncate text-lg font-extrabold text-navy-900 tabular-nums">
-            {formatNumberFa(pkg.price * qty)}
-          </span>
-          <span className="shrink-0 text-xs font-bold text-navy-500">تومان</span>
+            <span className="shrink-0 text-xs font-bold text-navy-500">تومان</span>
+          </div>
         </div>
       </div>
-      <div className="shrink-0">{purchaseAction}</div>
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-dashed border-border pt-4">
+        {[
+          { icon: Truck, label: "ارسال سراسری" },
+          { icon: ShieldCheck, label: "COA و SDS" },
+          { icon: ClipboardCheck, label: "پشتیبانی تخصصی" },
+        ].map((t) => (
+          <div key={t.label} className="flex items-center gap-1.5">
+            <t.icon className="size-4 shrink-0 text-brand-600" />
+            <span className="whitespace-nowrap text-xs font-bold text-navy-600">{t.label}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 
@@ -355,12 +371,13 @@ function ProductDetailBody({ product }: { product: Product }) {
             {product.shortDescription}
           </motion.p>
 
-          {/* Trust row */}
+          {/* Trust row — mobile/tablet only; on desktop (lg+) the same three
+              items render as one strip inside the buy box, under the price. */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.25, ease: EASE }}
-            className="grid grid-cols-3 gap-1.5 sm:gap-2 mt-4"
+            className="grid grid-cols-3 gap-1.5 sm:gap-2 mt-4 lg:hidden"
           >
             {[
               { icon: Truck, label: "ارسال سراسری" },
@@ -377,10 +394,10 @@ function ProductDetailBody({ product }: { product: Product }) {
             ))}
           </motion.div>
 
-          {/* Package selection — its own card right after the trust row;
-              on desktop (lg+) the buy box (price + CTA) sits below it as a
-              separate card, while on mobile the price and the add/stepper
-              control live in the fixed bottom bar above the bottom nav. */}
+          {/* Package selection — its own card; on desktop (lg+) the buy box
+              (CTA + payable amount + trust strip) sits below it as a separate
+              card, while on mobile the price and the add/stepper control
+              live in the fixed bottom bar above the bottom nav. */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -394,7 +411,7 @@ function ProductDetailBody({ product }: { product: Product }) {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.35, ease: EASE }}
-            className="mt-3 hidden lg:block"
+            className="mt-4 hidden lg:block"
           >
             {buyBox}
           </motion.div>
