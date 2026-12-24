@@ -189,7 +189,8 @@ function ProductDetailBody({ product }: { product: Product }) {
     </motion.button>
   );
 
-  /* shared purchase card — rendered inline (mobile) and sticky (desktop) */
+  /* shared purchase card — packaging / qty / price box. Rendered in the info
+     column (the LEFT column on desktop) on every breakpoint */
   const purchaseCard = (
     <div className="rounded-2xl border border-border bg-white card-shadow p-4 sm:p-5">
       {/* Packaging */}
@@ -397,13 +398,15 @@ function ProductDetailBody({ product }: { product: Product }) {
             ))}
           </motion.div>
 
-          {/* Purchase card — mobile position (Digikala shows the price box
-              right after the summary; the desktop copy sits under the gallery) */}
+          {/* Purchase card — packaging / qty / price box. On mobile it sits
+              right after the summary (Digikala-style); on desktop (lg+) the
+              same card now lives here in the LEFT info column instead of the
+              right gallery column. */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.3, ease: EASE }}
-            className="lg:hidden mt-6"
+            className="mt-6"
           >
             {purchaseCard}
           </motion.div>
@@ -615,7 +618,8 @@ function ProductDetailBody({ product }: { product: Product }) {
           </motion.section>
         </div>
 
-        {/* Gallery + sticky purchase — right on desktop (first in RTL flow), on top for mobile */}
+        {/* Gallery — right on desktop (first in RTL flow), on top for mobile.
+            The purchase card no longer sits here; it moved to the left info column. */}
         <div className="order-1 lg:w-[38%] shrink-0 lg:sticky lg:top-24 self-start space-y-5 w-full">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -715,15 +719,6 @@ function ProductDetailBody({ product }: { product: Product }) {
             )}
           </motion.div>
 
-          {/* Purchase card — desktop sticky copy */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.15, ease: EASE }}
-            className="hidden lg:block"
-          >
-            {purchaseCard}
-          </motion.div>
         </div>
       </div>
 
