@@ -1,0 +1,253 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-vazirmatn), "Vazirmatn", "Tahoma", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* NEUTROFAM brand scale tokens */
+@theme {
+  --color-navy-50: #f0f4f8;
+  --color-navy-100: #d9e2ec;
+  --color-navy-200: #bcccdc;
+  --color-navy-300: #9fb3c8;
+  --color-navy-400: #829ab1;
+  --color-navy-500: #627d98;
+  --color-navy-600: #486581;
+  --color-navy-700: #334e68;
+  --color-navy-800: #243b53;
+  --color-navy-900: #102a43;
+  --color-navy-950: #0b1e30;
+  --color-charcoal: #263238;
+  --color-offwhite: #f7f9f8;
+  --color-mint: #e9efee;
+  --color-brand-50: #effaf7;
+  --color-brand-100: #d7f2ec;
+  --color-brand-200: #b0e5db;
+  --color-brand-300: #7dd3c5;
+  --color-brand-400: #46b8a8;
+  --color-brand-500: #1fa190;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0c766d;
+  --color-brand-800: #0e5e57;
+  --color-brand-900: #0d4e48;
+  --color-brand-950: #032e2b;
+}
+
+:root {
+  --radius: 0.75rem;
+  --background: #f7f9f8;
+  --foreground: #263238;
+  --card: #ffffff;
+  --card-foreground: #263238;
+  --popover: #ffffff;
+  --popover-foreground: #263238;
+  --primary: #0d9488;
+  --primary-foreground: #ffffff;
+  --secondary: #102a43;
+  --secondary-foreground: #ffffff;
+  --muted: #f0f4f8;
+  --muted-foreground: #5a7086;
+  --accent: #e9efee;
+  --accent-foreground: #102a43;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e4eae9;
+  --input: #d8e2e0;
+  --ring: #0d9488;
+  --chart-1: #0d9488;
+  --chart-2: #102a43;
+  --chart-3: #46b8a8;
+  --chart-4: #486581;
+  --chart-5: #9fb3c8;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #263238;
+  --sidebar-primary: #0d9488;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e9efee;
+  --sidebar-accent-foreground: #102a43;
+  --sidebar-border: #e4eae9;
+  --sidebar-ring: #0d9488;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01";
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: rgba(13, 148, 136, 0.18);
+    color: #102a43;
+  }
+}
+
+/* ---------- Brand utilities ---------- */
+
+.bg-brand-gradient {
+  background: linear-gradient(135deg, #102a43 0%, #16344f 45%, #0b4a45 78%, #0d9488 140%);
+}
+
+.bg-molecular-dots {
+  background-image: radial-gradient(circle at 1px 1px, rgba(16, 42, 67, 0.08) 1.2px, transparent 0);
+  background-size: 22px 22px;
+}
+
+.bg-molecular-dots-light {
+  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.14) 1.2px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.text-gradient-brand {
+  background: linear-gradient(120deg, #0d9488 20%, #102a43 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.card-shadow {
+  box-shadow:
+    0 1px 2px rgba(16, 42, 67, 0.04),
+    0 4px 16px -4px rgba(16, 42, 67, 0.08);
+}
+
+.card-shadow-hover {
+  box-shadow:
+    0 2px 4px rgba(16, 42, 67, 0.05),
+    0 16px 32px -8px rgba(16, 42, 67, 0.16);
+}
+
+/* thin elegant scrollbars */
+.nice-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #bcccdc transparent;
+}
+.nice-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.nice-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nice-scrollbar::-webkit-scrollbar-thumb {
+  background: #bcccdc;
+  border-radius: 999px;
+}
+.nice-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #9fb3c8;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* brand marquee */
+@keyframes nf-marquee-rtl {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(50%);
+  }
+}
+.animate-marquee-rtl {
+  animation: nf-marquee-rtl 32s linear infinite;
+}
+
+@keyframes nf-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+.animate-float {
+  animation: nf-float 6s ease-in-out infinite;
+}
+
+@keyframes nf-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.35);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(13, 148, 136, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(13, 148, 136, 0);
+  }
+}
+.animate-pulse-ring {
+  animation: nf-pulse-ring 2.4s ease-out infinite;
+}
+
+@keyframes nf-shimmer {
+  0% {
+    background-position: -600px 0;
+  }
+  100% {
+    background-position: 600px 0;
+  }
+}
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #f0f4f8 25%, #f9fbfc 45%, #f0f4f8 65%);
+  background-size: 1200px 100%;
+  animation: nf-shimmer 1.4s linear infinite;
+}
+
+/* hexagon molecule ornament */
+.molecule-orbit {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+}

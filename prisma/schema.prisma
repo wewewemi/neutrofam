@@ -1,0 +1,87 @@
+// NEUTROFAM — Prisma schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Order {
+  id             String   @id @default(cuid())
+  code           String   @unique
+  customerName   String
+  phone          String
+  email          String?
+  companyName    String?
+  province       String
+  city           String
+  address        String
+  postalCode     String?
+  note           String?
+  invoiceRequest Boolean  @default(false)
+  shippingMethod String
+  paymentMethod  String
+  subtotal       Int
+  discount       Int      @default(0)
+  shippingCost   Int      @default(0)
+  total          Int
+  couponCode     String?
+  status         String   @default("pending")
+  items          String // JSON serialized OrderItemPayload[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([phone])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  email     String?
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model Formulation {
+  id          String            @id @default(cuid())
+  slug        String            @unique
+  name        String
+  description String            @default("")
+  isActive    Boolean           @default(true)
+  items       FormulationItem[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model FormulationItem {
+  id            String      @id @default(cuid())
+  formulation   Formulation @relation(fields: [formulationId], references: [id], onDelete: Cascade)
+  formulationId String
+  productId     String
+  qtyKg         Float
+  sortOrder     Int         @default(0)
+
+  @@unique([formulationId, productId])
+  @@index([formulationId])
+}
+
+model QuotationRequest {
+  id          String   @id @default(cuid())
+  name        String
+  phone       String
+  companyName String?
+  productName String?
+  quantity    String?
+  message     String?
+  createdAt   DateTime @default(now())
+}
