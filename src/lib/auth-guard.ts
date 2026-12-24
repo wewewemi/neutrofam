@@ -1,19 +1,21 @@
 "use client";
 
-import { navigate } from "@/lib/router";
 import { useAuth } from "@/lib/stores";
+import { useUI } from "@/lib/stores/ui";
 
 /* ------------------------------------------------------------------ */
-/* Login gate for add-to-cart actions                                  */
+/* Login gate for cart actions — opens the in-place login modal        */
 /* ------------------------------------------------------------------ */
 
 /**
  * Central guard for cart mutations.
  *
  * Returns `true` when the user is logged in (the caller may proceed).
- * When nobody is logged in it opens the login page — keeping the current
- * path in `?redirect=` so `AuthPage` can send the user back to where they
- * were after a successful login — and returns `false` so the caller stops.
+ * When nobody is logged in it opens the responsive login modal in place —
+ * no navigation, no lost page state — and returns `false` so the caller
+ * stops. After a successful login inside the modal the user is sent back
+ * to the page they were on (`authModalRedirect`), so the flow continues
+ * where it left off.
  *
  * @param returnTo Optional hash path to land on after login. When omitted
  *                 the page the user is currently on is used.
@@ -28,10 +30,6 @@ export function requireLogin(returnTo?: string): boolean {
   const target = returnTo ?? current;
   /* only same-app hash paths — never external or protocol-relative URLs */
   const safe = target.startsWith("/") && !target.startsWith("//") ? target : "/";
-  const loginPath =
-    safe === "/login" || safe.startsWith("/login?")
-      ? "/login"
-      : `/login?redirect=${encodeURIComponent(safe)}`;
-  navigate(loginPath);
+  useUI.getState().openAuthModal(safe);
   return false;
 }

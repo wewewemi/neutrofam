@@ -8,6 +8,7 @@ import { MobileDrawer } from "@/components/layout/mobile-drawer";
 import { BottomNav, BottomNavSpacer } from "@/components/layout/bottom-nav";
 import { SearchModal } from "@/components/modals/search-modal";
 import { QuickViewModal } from "@/components/modals/quick-view-modal";
+import { AuthModal } from "@/components/modals/auth-modal";
 import { EmptyState } from "@/components/shared/ui-bits";
 
 import { Hero, CategoryGrid, BestsellersSection, OffersSection, SolutionsSection, WhyUsSection, QualitySection, BrandsSection, BlogSection } from "@/components/home/sections";
@@ -135,6 +136,9 @@ export default function Page() {
       <MobileDrawer />
       <SearchModal />
       <QuickViewModal />
+      {/* mounted after QuickViewModal so, with equal z-index, the login
+          modal paints on top when opened from inside the quick view */}
+      <AuthModal />
     </div>
   );
 }

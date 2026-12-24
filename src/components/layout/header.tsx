@@ -288,6 +288,7 @@ export function Header() {
   const hydrated = useHydrated();
   const user = useAuth((s) => (hydrated ? s.user : null));
   const setMobileMenuOpen = useUI((s) => s.setMobileMenuOpen);
+  const openAuthModal = useUI((s) => s.openAuthModal);
   const route = useHashRoute();
   const [scrolled, setScrolled] = useState(false);
 
@@ -368,17 +369,28 @@ export function Header() {
                 فرمولاسازی
               </Link>
 
-              {/* Account */}
-              <Link
-                href={user ? "/account" : "/login"}
-                className="hidden md:flex flex-col items-center justify-center px-2.5 py-1.5 rounded-xl hover:bg-navy-50 transition-colors min-w-[52px]"
-                aria-label={user ? "حساب کاربری" : "ورود"}
-              >
-                <User className="size-5 text-navy-700" />
-                <span className="text-[10px] font-bold text-navy-600 mt-0.5">
-                  {user ? user.name.split(" ")[0] || "حساب من" : "ورود"}
-                </span>
-              </Link>
+              {/* Account — logged-out users get the in-place login modal */}
+              {user ? (
+                <Link
+                  href="/account"
+                  className="hidden md:flex flex-col items-center justify-center px-2.5 py-1.5 rounded-xl hover:bg-navy-50 transition-colors min-w-[52px]"
+                  aria-label="حساب کاربری"
+                >
+                  <User className="size-5 text-navy-700" />
+                  <span className="text-[10px] font-bold text-navy-600 mt-0.5">
+                    {user.name.split(" ")[0] || "حساب من"}
+                  </span>
+                </Link>
+              ) : (
+                <button
+                  onClick={() => openAuthModal()}
+                  className="hidden md:flex flex-col items-center justify-center px-2.5 py-1.5 rounded-xl hover:bg-navy-50 transition-colors min-w-[52px]"
+                  aria-label="ورود"
+                >
+                  <User className="size-5 text-navy-700" />
+                  <span className="text-[10px] font-bold text-navy-600 mt-0.5">ورود</span>
+                </button>
+              )}
 
               {/* Cart */}
               <Link
