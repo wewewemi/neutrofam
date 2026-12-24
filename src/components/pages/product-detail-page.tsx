@@ -338,7 +338,7 @@ function ProductDetailBody({ product }: { product: Product }) {
             <span className="text-[12.5px] sm:text-[13px] text-navy-500 flex items-center gap-1.5 min-w-0">
               <Building2 className="size-4 text-navy-300 shrink-0" />
               <span className="truncate">
-                تولیدکننده: {" "}
+                تولیدکننده:{" "}
                 <span className="font-bold" dir="ltr">
                   {brand?.name}
                 </span>
