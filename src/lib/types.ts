@@ -112,6 +112,20 @@ export interface UserProfile {
   createdAt: string;
 }
 
+/** Buyer contact information collected at checkout. Saved (keyed by phone)
+    after the first successful order and reused automatically for later
+    checkouts, so the customer is only asked for it once. The delivery
+    address is NOT part of it — addresses are managed separately and only
+    selected (never re-typed) at checkout. */
+export interface BuyerInfo {
+  name: string;
+  phone: string;
+  email?: string;
+  companyName?: string;
+  /** ISO date of the last successful order that used this info */
+  updatedAt: string;
+}
+
 export interface OrderItemPayload {
   productId: string;
   productName: string;
