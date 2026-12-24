@@ -31,7 +31,7 @@ import {
   EmptyState,
 } from "@/components/shared/ui-bits";
 import { MobileCartBar } from "@/components/shared/mobile-cart-bar";
-import { PackageStepper, QtyStepper } from "@/components/shared/product-card";
+import { PackageStepper } from "@/components/shared/product-card";
 import { ProductCard } from "@/components/shared/product-card";
 import { useCart, useWishlist, useHydrated, useRecent } from "@/lib/stores";
 import { Link, navigate, useHashRoute } from "@/lib/router";
@@ -148,9 +148,10 @@ function ProductDetailBody({ product }: { product: Product }) {
     setOrigin(`${x}% ${y}%`);
   };
 
-  /* Desktop price-bar control (lg+) — larger, fills the bar slot */
+  /* Desktop control (lg+) — once the item is in the cart the add button
+     swaps for a full-width qty stepper in the same slot. */
   const purchaseAction = cartLine ? (
-    <PackageStepper product={product} packageId={pkg.id} qty={qty} size="lg" />
+    <PackageStepper product={product} packageId={pkg.id} qty={qty} size="lg" fullWidth className="h-11" />
   ) : (
     <motion.button
       type="button"
@@ -189,7 +190,7 @@ function ProductDetailBody({ product }: { product: Product }) {
     </motion.button>
   );
 
-  /* shared purchase card — packaging / qty / price box. Rendered in the info
+  /* shared purchase card — packaging / price box. Rendered in the info
      column (the LEFT column on desktop) on every breakpoint */
   const purchaseCard = (
     <div className="rounded-2xl border border-border bg-white card-shadow p-4 sm:p-5">
@@ -226,51 +227,24 @@ function ProductDetailBody({ product }: { product: Product }) {
         ))}
       </div>
 
-      {/* Qty stepper row — desktop only (lg+). On mobile the quantity lives
-          exclusively in the fixed bar above the bottom navigation,
-          exactly like Digikala: add first, then adjust in the bar. */}
-      <div className="mt-4 sm:mt-5 pt-4 sm:pt-5 border-t border-border hidden lg:flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[12px] sm:text-xs font-bold text-navy-700 sm:text-navy-500">تعداد بسته</p>
-          <p className="text-[11px] text-navy-400 mt-0.5">
-            حداقل سفارش {product.minOrderQty.toLocaleString("fa-IR")} بسته
-          </p>
-        </div>
-        {cartLine ? (
-          <span className="text-sm font-bold text-brand-700">{formatNumberFa(qty)} بسته در سبد خرید</span>
-        ) : (
-          <QtyStepper
-            value={qty}
-            onChange={setDraftQty}
-            min={product.minOrderQty}
-            max={Math.min(999, product.stockQty)}
-            size="lg"
-            className="shrink-0"
-          />
-        )}
-      </div>
-
-      {/* Unified price + CTA bar — desktop only (lg+). On mobile the price
-          and the add/stepper control live in the fixed bottom bar above the
-          bottom navigation instead, so the card stays price-free. */}
-      <div className="mt-3.5 sm:mt-4 hidden lg:flex h-[2.875rem] items-stretch overflow-hidden rounded-xl border border-border bg-navy-50/60">
-        <div className="flex min-w-0 flex-1 items-center justify-between gap-2 ps-3.5 pe-3">
-          <span className="hidden text-[11px] font-bold text-navy-500 sm:inline">مبلغ قابل پرداخت</span>
-          <div className="flex min-w-0 items-baseline gap-1.5">
-            {pkg.oldPrice && pkg.oldPrice > pkg.price && (
-              <span className="text-[11px] text-navy-300 line-through">
-                {formatNumberFa(pkg.oldPrice * qty)}
-              </span>
-            )}
-            <span className="truncate text-[17px] font-extrabold text-navy-900 tabular-nums">
-              {formatNumberFa(pkg.price * qty)}
+      {/* Price + CTA — desktop only (lg+), no pre-add qty picker: add first,
+          then adjust the quantity with the stepper that replaces the button.
+          On mobile the price and the add/stepper control live in the fixed
+          bottom bar above the bottom navigation instead. */}
+      <div className="mt-4 sm:mt-5 pt-4 sm:pt-5 border-t border-border hidden lg:block">
+        <p className="text-xs font-bold text-navy-500">مبلغ قابل پرداخت</p>
+        <div className="mt-1.5 flex items-baseline gap-1.5">
+          {pkg.oldPrice && pkg.oldPrice > pkg.price && (
+            <span className="text-xs text-navy-300 line-through">
+              {formatNumberFa(pkg.oldPrice * qty)}
             </span>
-            <span className="shrink-0 text-[11px] font-bold text-navy-500">تومان</span>
-          </div>
+          )}
+          <span className="truncate text-lg font-extrabold text-navy-900 tabular-nums">
+            {formatNumberFa(pkg.price * qty)}
+          </span>
+          <span className="shrink-0 text-xs font-bold text-navy-500">تومان</span>
         </div>
-        <div className="flex w-[42%] max-w-[11rem] shrink-0 items-stretch justify-end">
-          {purchaseAction}
-        </div>
+        <div className="mt-3.5">{purchaseAction}</div>
       </div>
     </div>
   );
@@ -359,7 +333,7 @@ function ProductDetailBody({ product }: { product: Product }) {
             <span className="text-[12.5px] sm:text-[13px] text-navy-500 flex items-center gap-1.5 min-w-0">
               <Building2 className="size-4 text-navy-300 shrink-0" />
               <span className="truncate">
-                تولیدکننده:{" "}
+                تولیدکننده: {" "}
                 <span className="font-bold" dir="ltr">
                   {brand?.name}
                 </span>
@@ -398,7 +372,7 @@ function ProductDetailBody({ product }: { product: Product }) {
             ))}
           </motion.div>
 
-          {/* Purchase card — packaging / qty / price box. On mobile it sits
+          {/* Purchase card — packaging / price box. On mobile it sits
               right after the summary (Digikala-style); on desktop (lg+) the
               same card now lives here in the LEFT info column instead of the
               right gallery column. */}
