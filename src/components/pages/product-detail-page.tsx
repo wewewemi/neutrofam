@@ -148,19 +148,20 @@ function ProductDetailBody({ product }: { product: Product }) {
     setOrigin(`${x}% ${y}%`);
   };
 
-  /* Desktop control (lg+) — once the item is in the cart the add button
-     swaps for a full-width qty stepper in the same slot. */
+  /* Desktop control (lg+) — compact, content-sized button that sits beside
+     the price in the buy box; once the item is in the cart it swaps for a
+     compact qty stepper in the same slot. */
   const purchaseAction = cartLine ? (
-    <PackageStepper product={product} packageId={pkg.id} qty={qty} size="lg" fullWidth className="h-11" />
+    <PackageStepper product={product} packageId={pkg.id} qty={qty} size="md" className="h-10" />
   ) : (
     <motion.button
       type="button"
       onClick={handleAddToCart}
       disabled={isOut}
       whileTap={{ scale: 0.97 }}
-      className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 text-sm font-bold text-white hover:bg-brand-700 disabled:bg-navy-100 disabled:text-navy-400"
+      className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand-600 px-6 text-sm font-bold text-white hover:bg-brand-700 disabled:bg-navy-100 disabled:text-navy-400"
     >
-      <ShoppingBag className="size-4.5" />
+      <ShoppingBag className="size-4" />
       {isOut ? "ناموجود" : "افزودن به سبد"}
     </motion.button>
   );
@@ -190,9 +191,10 @@ function ProductDetailBody({ product }: { product: Product }) {
     </motion.button>
   );
 
-  /* shared purchase card — packaging / price box. Rendered in the info
-     column (the LEFT column on desktop) on every breakpoint */
-  const purchaseCard = (
+  /* Package selector — standalone variant-picker card rendered on every
+     breakpoint. Kept separate from the buy box: choosing a package is a
+     product decision, the payable amount + CTA is a checkout decision. */
+  const packageSelector = (
     <div className="rounded-2xl border border-border bg-white card-shadow p-4 sm:p-5">
       {/* Packaging */}
       <p className="text-xs font-bold text-navy-500 mb-2.5 flex items-center gap-1.5">
@@ -226,12 +228,15 @@ function ProductDetailBody({ product }: { product: Product }) {
           </button>
         ))}
       </div>
+    </div>
+  );
 
-      {/* Price + CTA — desktop only (lg+), no pre-add qty picker: add first,
-          then adjust the quantity with the stepper that replaces the button.
-          On mobile the price and the add/stepper control live in the fixed
-          bottom bar above the bottom navigation instead. */}
-      <div className="mt-4 sm:mt-5 pt-4 sm:pt-5 border-t border-border hidden lg:block">
+  /* Desktop buy box (lg+) — payable amount for the selected package beside
+     a compact, content-sized add/stepper control. On mobile the price and
+     the control live in the fixed bottom bar above the bottom navigation. */
+  const buyBox = (
+    <div className="hidden lg:flex items-center justify-between gap-6 rounded-2xl border border-border bg-white card-shadow p-5">
+      <div className="min-w-0">
         <p className="text-xs font-bold text-navy-500">مبلغ قابل پرداخت</p>
         <div className="mt-1.5 flex items-baseline gap-1.5">
           {pkg.oldPrice && pkg.oldPrice > pkg.price && (
@@ -244,8 +249,8 @@ function ProductDetailBody({ product }: { product: Product }) {
           </span>
           <span className="shrink-0 text-xs font-bold text-navy-500">تومان</span>
         </div>
-        <div className="mt-3.5">{purchaseAction}</div>
       </div>
+      <div className="shrink-0">{purchaseAction}</div>
     </div>
   );
 
@@ -333,7 +338,7 @@ function ProductDetailBody({ product }: { product: Product }) {
             <span className="text-[12.5px] sm:text-[13px] text-navy-500 flex items-center gap-1.5 min-w-0">
               <Building2 className="size-4 text-navy-300 shrink-0" />
               <span className="truncate">
-                تولیدکننده:{" "}
+                تولیدکننده: {" "}
                 <span className="font-bold" dir="ltr">
                   {brand?.name}
                 </span>
@@ -372,17 +377,26 @@ function ProductDetailBody({ product }: { product: Product }) {
             ))}
           </motion.div>
 
-          {/* Purchase card — packaging / price box. On mobile it sits
-              right after the summary (Digikala-style); on desktop (lg+) the
-              same card now lives here in the LEFT info column instead of the
-              right gallery column. */}
+          {/* Package selection — its own card right after the trust row;
+              on desktop (lg+) the buy box (price + CTA) sits below it as a
+              separate card, while on mobile the price and the add/stepper
+              control live in the fixed bottom bar above the bottom nav. */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.3, ease: EASE }}
             className="mt-6"
           >
-            {purchaseCard}
+            {packageSelector}
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.35, ease: EASE }}
+            className="mt-3 hidden lg:block"
+          >
+            {buyBox}
           </motion.div>
 
           {/* Details tabs */}
