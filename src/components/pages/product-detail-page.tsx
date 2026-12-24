@@ -34,6 +34,7 @@ import { MobileCartBar } from "@/components/shared/mobile-cart-bar";
 import { PackageStepper } from "@/components/shared/product-card";
 import { ProductCard } from "@/components/shared/product-card";
 import { useCart, useWishlist, useHydrated, useRecent } from "@/lib/stores";
+import { requireLogin } from "@/lib/auth-guard";
 import { Link, navigate, useHashRoute } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import { AnimatePresence, motion } from "framer-motion";
@@ -137,6 +138,10 @@ function ProductDetailBody({ product }: { product: Product }) {
 
   const handleAddToCart = () => {
     if (isOut) return;
+    /* Login gate — guests are sent to /login?redirect=<this page> and come
+       back here after a successful login (same pattern as product-card,
+       quick-view and cart page). */
+    if (!requireLogin(`/product/${product.slug}`)) return;
     addLine({ productId: product.id, packageId: pkg.id, qty });
     setDraftQty(product.minOrderQty);
   };
