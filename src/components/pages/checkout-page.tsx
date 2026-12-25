@@ -546,15 +546,8 @@ function CheckoutForm() {
                 <MapPin className="size-8 text-navy-300 mx-auto" />
                 <p className="text-sm font-bold text-navy-700 mt-2.5">هنوز آدرسی ثبت نشده است</p>
                 <p className="text-[12px] text-navy-400 mt-1 leading-6">
-                  برای ارسال سفارش، ابتدا آدرس تحویل را در صفحه جداگانه ثبت کنید.
+                  برای ارسال سفارش، با دکمه «افزودن آدرس جدید» در بالای همین بخش، آدرس تحویل خود را ثبت کنید.
                 </p>
-                <button
-                  onClick={goAddAddress}
-                  className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-navy-900 px-5 text-[13px] font-bold text-white transition-colors hover:bg-navy-800"
-                >
-                  <Plus className="size-4" />
-                  افزودن آدرس جدید
-                </button>
               </div>
             ) : (
               <div className="grid sm:grid-cols-2 gap-3">
