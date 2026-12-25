@@ -439,8 +439,7 @@ function CheckoutForm() {
             <p className="text-[12px] text-navy-400 mb-4">
               {savedBuyer && !editingBuyer
                 ? "از سفارش قبلی شما ذخیره شده و برای این سفارش استفاده می‌شود"
-                : "اطلاعات تماس برای هماهنگی ارسال سفارش"
-            }
+                : "اطلاعات تماس برای هماهنگی ارسال سفارش"}
             </p>
 
             {savedBuyer && editingBuyer && (
