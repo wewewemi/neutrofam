@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import {
   User,
-  Phone,
   Mail,
   MapPin,
   Building2,
@@ -39,6 +38,9 @@ import { AnimatePresence, motion } from "framer-motion";
 
 interface FormState {
   name: string;
+  /** no longer asked in the buyer card — prefilled from the account /
+      saved buyer and, at submit time, falling back to the receiver phone
+      of the selected delivery address */
   phone: string;
   email: string;
   companyName: string;
@@ -187,7 +189,6 @@ function CheckoutForm() {
   const validate = (): boolean => {
     const errs: Partial<Record<keyof FormState, string>> = {};
     if (!form.name.trim()) errs.name = "نام و نام خانوادگی الزامی است";
-    if (!isValidIranPhone(form.phone)) errs.phone = "شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹)";
     /* email pattern spelled with lookaheads: any run of non-space,
        non-@ characters around @ and a dot (equivalent to a caret-class
        of non-space non-@, which some tooling strips in transit) */
@@ -247,7 +248,10 @@ function CheckoutForm() {
       body: JSON.stringify({
         code: orderCode,
         customerName: form.name.trim(),
-        phone: normalizePhone(form.phone),
+        /* mobile number is no longer collected in the buyer card — when the
+           prefilled one is missing/invalid, use the receiver phone of the
+           selected delivery address so the order API validation passes */
+        phone: normalizePhone(isValidIranPhone(form.phone) ? form.phone : address.phone),
         email: form.email.trim() || undefined,
         companyName: form.companyName.trim() || undefined,
         province: address.province,
@@ -340,14 +344,17 @@ function CheckoutForm() {
       /* persist buyer info for future checkouts — it is asked only the
          first time; afterwards it prefills automatically */
       if (user) {
+        const buyerPhone = normalizePhone(
+          isValidIranPhone(form.phone) ? form.phone : selectedAddress.phone
+        );
         const buyerPayload: BuyerInfo = {
           name: form.name.trim(),
-          phone: normalizePhone(form.phone),
+          phone: buyerPhone,
           email: form.email.trim() || undefined,
           companyName: form.companyName.trim() || undefined,
           updatedAt: new Date().toISOString(),
         };
-        saveBuyerInfo(buyerPayload.phone, buyerPayload);
+        saveBuyerInfo(buyerPhone, buyerPayload);
       }
 
       clearCart();
@@ -432,7 +439,8 @@ function CheckoutForm() {
             <p className="text-[12px] text-navy-400 mb-4">
               {savedBuyer && !editingBuyer
                 ? "از سفارش قبلی شما ذخیره شده و برای این سفارش استفاده می‌شود"
-                : "اطلاعات تماس برای هماهنگی ارسال سفارش"}
+                : "اطلاعات تماس برای هماهنگی ارسال سفارش"
+            }
             </p>
 
             {savedBuyer && editingBuyer && (
@@ -455,10 +463,6 @@ function CheckoutForm() {
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1.5">
                     <p className="text-sm font-bold text-navy-900">{savedBuyer.name}</p>
-                    <p className="flex items-center gap-1.5 text-[13px] text-navy-600" dir="ltr">
-                      <Phone className="size-3.5 shrink-0 text-navy-300" />
-                      {toFa(savedBuyer.phone)}
-                    </p>
                     {savedBuyer.email && (
                       <p className="flex items-center gap-1.5 text-[13px] text-navy-600" dir="ltr">
                         <Mail className="size-3.5 shrink-0 text-navy-300" />
@@ -500,24 +504,6 @@ function CheckoutForm() {
                 {errors.name && (
                   <p className="text-[11px] text-rose-600 mt-1" data-checkout-error>
                     {errors.name}
-                  </p>
-                )}
-              </div>
-              <div>
-                <label className="text-xs font-bold text-navy-600 mb-1.5 block">
-                  شماره موبایل <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  value={form.phone}
-                  onChange={(e) => set("phone", e.target.value)}
-                  inputMode="tel"
-                  dir="ltr"
-                  className={cn(inputCls("phone"), "text-left")}
-                  placeholder="09xxxxxxxxx"
-                />
-                {errors.phone && (
-                  <p className="text-[11px] text-rose-600 mt-1" data-checkout-error>
-                    {errors.phone}
                   </p>
                 )}
               </div>
