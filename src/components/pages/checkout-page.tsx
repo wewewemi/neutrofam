@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   User,
   Mail,
@@ -15,6 +15,7 @@ import {
   Pencil,
   Plus,
   Tag,
+  X,
 } from "lucide-react";
 import { useCart, useAuth, useHydrated } from "@/lib/stores";
 import { getProductById, getPackage } from "@/lib/data/products";
@@ -31,6 +32,7 @@ import {
   generateOrderCode,
 } from "@/lib/format";
 import { Breadcrumbs, EmptyState } from "@/components/shared/ui-bits";
+import { AddressFormCard } from "@/components/shared/address-form";
 import { navigate } from "@/lib/router";
 import { cn } from "@/lib/utils";
 import type { OrderItemPayload, BuyerInfo, Address } from "@/lib/types";
@@ -103,10 +105,30 @@ function CheckoutForm() {
   const [gatewayOpen, setGatewayOpen] = useState(false);
   const [gatewayPhase, setGatewayPhase] = useState<"paying" | "confirming">("paying");
 
+  /* Add-address runs as an in-page modal instead of the /address/new
+     page, so the checkout state (selected card, coupon, gateway) is kept */
+  const [addressModalOpen, setAddressModalOpen] = useState(false);
+
   /* Coupon (moved here from the cart page) */
   const [couponInput, setCouponInput] = useState("");
   const [applying, setApplying] = useState(false);
   const [couponMsg, setCouponMsg] = useState<{ type: "error" | "success"; text: string } | null>(null);
+
+  /* Escape closes the add-address modal; background scroll is locked
+     while it is open (same behavior as the login modal) */
+  useEffect(() => {
+    if (!addressModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAddressModalOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [addressModalOpen]);
 
   /* Delivery address is only SELECTED at this step — never typed in.
      Falls back to the default (or first) saved address so a returning
@@ -148,7 +170,14 @@ function CheckoutForm() {
     setErrors((e) => (e.selectedAddressId ? { ...e, selectedAddressId: undefined } : e));
   };
 
-  const goAddAddress = () => navigate("/address/new?redirect=/checkout");
+  const openAddressModal = () => setAddressModalOpen(true);
+  const closeAddressModal = () => setAddressModalOpen(false);
+
+  /* the freshly stored address becomes the selected delivery address */
+  const handleAddressSaved = (address: Address) => {
+    pickAddress(address.id);
+    closeAddressModal();
+  };
 
   /* discard in-progress edits and restore the saved buyer info */
   const cancelBuyerEdit = () => {
@@ -524,7 +553,7 @@ function CheckoutForm() {
                 آدرس تحویل
               </h2>
               <button
-                onClick={goAddAddress}
+                onClick={openAddressModal}
                 className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-3.5 text-[12px] font-bold text-brand-800 transition-colors hover:bg-brand-100"
               >
                 <Plus className="size-3.5" />
@@ -532,7 +561,7 @@ function CheckoutForm() {
               </button>
             </div>
             <p className="text-[12px] text-navy-400 mb-4">
-              در این مرحله فقط آدرس را انتخاب کنید؛ افزودن آدرس جدید در صفحه جداگانه انجام می‌شود
+              در این مرحله فقط آدرس را انتخاب کنید؛ فرم افزودن آدرس جدید در همین صفحه و به‌صورت پنجره باز می‌شود
             </p>
 
             {errors.selectedAddressId && (
@@ -586,7 +615,8 @@ function CheckoutForm() {
                       </p>
                       <p className="text-[13px] text-navy-700 leading-6 mt-1">{a.fullAddress}</p>
                       <p className="text-[11px] text-navy-400 mt-2">
-                        گیرنده: {a.receiverName} • <span dir="ltr">{toFa(a.phone)}</span>
+                        {a.receiverName ? <>گیرنده: {a.receiverName} • </> : null}
+                        <span dir="ltr">{toFa(a.phone)}</span>
                       </p>
                     </button>
                   );
@@ -807,6 +837,61 @@ function CheckoutForm() {
           </div>
         </aside>
       </div>
+
+      {/* Add-address modal — the /address/new page replaced by an
+          in-page dialog (mobile: bottom sheet, desktop: centered card) */}
+      <AnimatePresence>
+        {addressModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[80] bg-navy-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6"
+            onClick={closeAddressModal}
+            role="dialog"
+            aria-modal="true"
+            aria-label="افزودن آدرس جدید"
+          >
+            <motion.div
+              initial={{ y: 60, opacity: 0, scale: 0.98 }}
+              animate={{ y: 0, opacity: 1, scale: 1 }}
+              exit={{ y: 60, opacity: 0, scale: 0.98 }}
+              transition={{ type: "spring", damping: 28, stiffness: 320 }}
+              className="w-full sm:w-[min(560px,94vw)] bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92dvh] sm:max-h-[88dvh] flex flex-col"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Drag handle — mobile bottom-sheet affordance */}
+              <div className="flex justify-center bg-white pt-2.5 sm:hidden" aria-hidden>
+                <span className="h-1.5 w-10 rounded-full bg-navy-200" />
+              </div>
+
+              {/* Header */}
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-navy-50/60">
+                <p className="flex items-center gap-2 text-sm font-bold text-navy-800">
+                  <MapPin className="size-4 text-brand-600" />
+                  افزودن آدرس جدید
+                </p>
+                <button
+                  onClick={closeAddressModal}
+                  className="size-9 rounded-full bg-white border border-border text-navy-500 hover:text-navy-900 flex items-center justify-center"
+                  aria-label="بستن"
+                >
+                  <X className="size-4.5" />
+                </button>
+              </div>
+
+              {/* Body — the shared card (no receiver-name field); after
+                  saving, the new address is selected right away */}
+              <div className="overflow-y-auto nice-scrollbar px-5 py-5 sm:px-6 sm:py-6">
+                <AddressFormCard
+                  onSaved={handleAddressSaved}
+                  onCancel={closeAddressModal}
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Mock payment gateway modal */}
       <AnimatePresence>
