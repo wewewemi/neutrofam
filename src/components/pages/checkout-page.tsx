@@ -44,7 +44,6 @@ interface FormState {
   phone: string;
   email: string;
   companyName: string;
-  note: string;
   shippingMethod: string;
   paymentMethod: "online";
   selectedAddressId: string;
@@ -94,7 +93,6 @@ function CheckoutForm() {
     phone: savedBuyer?.phone ?? user?.phone ?? "",
     email: savedBuyer?.email ?? user?.email ?? "",
     companyName: savedBuyer?.companyName ?? user?.companyName ?? "",
-    note: "",
     shippingMethod: shippingMethods[0]?.id ?? "tipax",
     paymentMethod: "online",
     selectedAddressId: initialSelectedAddressId(),
@@ -258,7 +256,6 @@ function CheckoutForm() {
         city: address.city,
         address: address.fullAddress,
         postalCode: address.postalCode || undefined,
-        note: form.note.trim() || undefined,
         shippingMethod: shipping?.name ?? form.shippingMethod,
         paymentMethod: "online",
         subtotal: totals.subtotal,
@@ -376,21 +373,6 @@ function CheckoutForm() {
       "w-full h-11 rounded-xl border px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 transition-all bg-white",
       errors[key] ? "border-rose-400" : "border-input"
     );
-
-  /* per-order control (order note) — shared between the first-time
-     form and the returning-customer summary view */
-  const noteField = (
-    <div className="sm:col-span-3">
-      <label className="text-xs font-bold text-navy-600 mb-1.5 block">توضیحات سفارش (اختیاری)</label>
-      <textarea
-        value={form.note}
-        onChange={(e) => set("note", e.target.value)}
-        rows={2}
-        className="w-full rounded-xl border border-input px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40 resize-none"
-        placeholder="مثلاً: تحویل ساعت کاری، هماهنگی قبل از ارسال با واحد انبار…"
-      />
-    </div>
-  );
 
   const paymentButton = (
     <button
@@ -678,8 +660,6 @@ function CheckoutForm() {
               ))}
             </div>
           </section>
-
-          <div className="grid sm:grid-cols-3 gap-4">{noteField}</div>
         </div>
 
         {/* Summary sidebar — sticks below the fixed header while scrolling
