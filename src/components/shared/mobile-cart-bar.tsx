@@ -11,7 +11,7 @@ export function MobileCartBar({ amount, caption, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-0 md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-2 sm:gap-3 border-t border-border bg-white px-3 sm:px-4 py-2 sm:py-3 shadow-[0_-4px_16px_rgba(16,42,67,0.08)] lg:hidden">
+    <div data-mobile-cart-bar className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-0 md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-2 sm:gap-3 border-t border-border bg-white px-3 sm:px-4 py-2 sm:py-3 shadow-[0_-4px_16px_rgba(16,42,67,0.08)] lg:hidden">
       <div className="min-w-0 text-[11px] sm:text-xs text-navy-600" aria-live="polite">
         <p className="truncate leading-4 sm:leading-5">{caption}</p>
         <p className="mt-0.5 whitespace-nowrap">

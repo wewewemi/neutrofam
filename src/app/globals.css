@@ -126,6 +126,28 @@
   }
 }
 
+/* Reserve exactly the height of the purchase bar only while it is present. */
+@media (width < 64rem) {
+  [data-mobile-cart-bar],
+  main:has([data-mobile-cart-bar]) ~ .mobile-cart-spacer {
+    height: calc(3rem + 1rem + 1px);
+  }
+}
+
+@media (40rem <= width < 64rem) {
+  [data-mobile-cart-bar],
+  main:has([data-mobile-cart-bar]) ~ .mobile-cart-spacer {
+    height: calc(3rem + 1.5rem + 1px);
+  }
+}
+
+@media (48rem <= width < 64rem) {
+  [data-mobile-cart-bar],
+  main:has([data-mobile-cart-bar]) ~ .mobile-cart-spacer {
+    height: calc(3rem + 1.5rem + 1px + env(safe-area-inset-bottom));
+  }
+}
+
 /* ---------- Brand utilities ---------- */
 
 .bg-brand-gradient {

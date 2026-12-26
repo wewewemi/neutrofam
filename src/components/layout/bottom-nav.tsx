@@ -39,6 +39,7 @@ export function BottomNav() {
       label: "سبد خرید",
       icon: CartIcon,
       active: isActivePath(route.path, "/cart"),
+      action: user ? undefined : () => openAuthModal("/cart"),
     },
     {
       href: "/account",
@@ -55,7 +56,7 @@ export function BottomNav() {
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       aria-label="ناوبری موبایل"
     >
-      <ul className="grid grid-cols-5 h-[60px]">
+      <ul className="grid grid-cols-5 h-[59px]">
         {items.map((item) => {
           const isActive = item.active;
           return (

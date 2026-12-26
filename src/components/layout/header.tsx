@@ -22,6 +22,7 @@ import { CartIcon } from "@/components/shared/cart-icon";
 import { Logo } from "@/components/shared/brand";
 import { Link, navigate, isActivePath, useHashRoute } from "@/lib/router";
 import { useHydrated, useAuth } from "@/lib/stores";
+import { requireLogin } from "@/lib/auth-guard";
 import { useUI } from "@/lib/stores/ui";
 import { categories, brands } from "@/lib/data/reference";
 import { products, searchProducts, getMinPrice } from "@/lib/data/products";
@@ -442,6 +443,9 @@ export function Header() {
               {/* Cart */}
               <Link
                 href="/cart"
+                onClick={(event) => {
+                  if (!requireLogin("/cart")) event.preventDefault();
+                }}
                 className="relative size-10 hidden items-center justify-center rounded-xl text-navy-700 hover:bg-brand-50 hover:text-brand-700 transition-colors md:flex"
                 ariaLabel="سبد خرید"
               >

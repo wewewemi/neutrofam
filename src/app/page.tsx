@@ -80,12 +80,13 @@ export default function Page() {
   const hydrated = useHydrated();
   const openAuthModal = useUI((state) => state.openAuthModal);
   const isAccount = path === "/account" || path.startsWith("/account/");
+  const requiresLogin = isAccount || path === "/cart";
   const isLoginLink = path === "/login" || path === "/register";
 
   useEffect(() => {
-    if (!hydrated || (!isLoginLink && !isAccount)) return;
+    if (!hydrated || (!isLoginLink && !requiresLogin)) return;
     const user = useAuth.getState().user;
-    if (isAccount && user) return;
+    if (requiresLogin && user) return;
 
     const redirect = isLoginLink ? query.get("redirect") : path;
     const target = redirect && redirect.startsWith("/") && !redirect.startsWith("//")
@@ -95,7 +96,7 @@ export default function Page() {
 
     navigate(user ? target : "/", { replace: true });
     if (!user) openAuthModal(target);
-  }, [hydrated, isAccount, isLoginLink, path, query, openAuthModal]);
+  }, [hydrated, requiresLogin, isLoginLink, path, query, openAuthModal]);
 
   useEffect(() => {
     const found = routeTitles.find(([p]) => path === p || path.startsWith(`${p}/`));
@@ -149,9 +150,7 @@ export default function Page() {
       <Header />
       <main className="flex-1">{view}</main>
       <Footer />
-      {(path.startsWith("/product/") || path.startsWith("/formulations/") || path === "/cart" || path === "/checkout") && (
-        <div aria-hidden className="h-[73px] md:h-[calc(73px+env(safe-area-inset-bottom))] lg:hidden" />
-      )}
+      <div aria-hidden className="mobile-cart-spacer" />
       <BottomNavSpacer />
       <BottomNav />
       <MobileDrawer />
