@@ -7,7 +7,6 @@ export interface Category {
   description: string;
   image: string | null;
   icon: string; // lucide icon name
-  featured?: boolean; // show on home page grid
   solutionGroup?: string;
 }
 

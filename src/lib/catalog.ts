@@ -1,10 +1,11 @@
 import { products, getMinPrice, searchProducts } from "@/lib/data/products";
+import { resolveCategoryId } from "@/lib/data/reference";
 
 export function parseFilters(query: URLSearchParams) {
   const read = (key: string) => query.get(key) || "";
   const amount = (key: string) => /^\d{1,15}$/.test(read(key)) ? read(key) : "";
   return {
-    q: read("q").trim(), category: read("category"), brand: read("brand"),
+    q: read("q").trim(), category: resolveCategoryId(read("category")), brand: read("brand"),
     min: amount("min"), max: amount("max"), stock: read("stock"),
     offer: read("offer"), sort: read("sort") || "popular",
   };

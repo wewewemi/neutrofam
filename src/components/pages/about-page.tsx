@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/lib/router";
 import { Breadcrumbs } from "@/components/shared/ui-bits";
-import { brands } from "@/lib/data/reference";
+import { brands, categories } from "@/lib/data/reference";
 import { toFa } from "@/lib/format";
 
 /* ------------------------------------------------------------------ */
@@ -26,7 +26,7 @@ import { toFa } from "@/lib/format";
 const stats = [
   { icon: CalendarClock, value: `${toFa(10)}+`, label: "سال تجربه" },
   { icon: Users, value: `${toFa(450)}+`, label: "مشتری فعال" },
-  { icon: Layers, value: toFa(12), label: "گروه کاری" },
+  { icon: Layers, value: toFa(categories.length), label: "دستهٔ محصول" },
   { icon: ThumbsUp, value: `${toFa(98)}٪`, label: "رضایت مشتری" },
 ];
 
@@ -111,7 +111,7 @@ export function AboutPage() {
               </p>
               <div className="mt-6 flex flex-wrap gap-2 text-[12px] font-semibold text-navy-200">
                 <span className="rounded-full bg-white/10 border border-white/15 px-3 py-1.5">
-                  مواد اولیه در {toFa(12)} گروه
+                  مواد اولیه در {toFa(categories.length)} گروه
                 </span>
                 <span className="rounded-full bg-white/10 border border-white/15 px-3 py-1.5">
                   تأمین از برندهای معتبر جهانی

@@ -58,23 +58,23 @@ const HERO_SLIDES = [
     title: "مادهٔ مورد نیازتان را",
     accent: "با شمارهٔ CAS پیدا کنید",
     sub: "نام ماده یا شمارهٔ CAS را جست‌وجو کنید و مشخصات فنی آن را پیش از خرید ببینید.",
-    href: "/products?category=raw-materials",
+    href: "/products",
     cta: "مشاهده مواد اولیه",
   },
   {
     image: "/images/content/hero-laboratory.jpg",
-    title: "مواد شیمیایی صنعتی",
+    title: "اسیدها و بازها",
     accent: "از آزمایشگاه تا تولید",
     sub: "گرید و کاربرد هر ماده را ببینید تا انتخابتان با نیاز آزمایشگاه یا خط تولیدتان هماهنگ باشد.",
-    href: "/products?category=industrial",
+    href: "/products?category=acids-bases",
     cta: "مشاهده دسته",
   },
   {
     image: "/images/content/hero-packaging.jpg",
-    title: "مواد اولیه شوینده",
+    title: "سورفکتانت‌های شوینده",
     accent: "در بسته‌بندی مناسب",
     sub: "قیمت بسته‌های مختلف را مقایسه کنید و به اندازهٔ نیازتان سفارش دهید.",
-    href: "/products?category=detergent-ingredients",
+    href: "/products?category=surfactants",
     cta: "مشاهده دسته",
   },
 ] as const;
@@ -212,25 +212,24 @@ export function Hero() {
 /* ------------------------------------------------------------------ */
 
 export function CategoryGrid() {
-  const featuredCats = categories.filter((c) => c.featured).slice(0, 6);
   return (
     <section className="py-12 md:py-16" aria-label="دسته‌بندی محصولات">
       <div className="max-w-7xl mx-auto px-4 lg:px-6">
         <SectionTitle
-          eyebrow="دسته‌بندی‌های منتخب"
+          eyebrow="دسته‌بندی محصولات"
           title="دنبال چه ماده اولیه‌ای هستید؟"
           description="دستهٔ مورد نظرتان را انتخاب کنید تا مواد اولیه و افزودنی‌های مرتبط را ببینید."
           action={
             <Link
               href="/categories"
-              className="hidden sm:inline-flex items-center gap-1.5 text-sm font-bold text-brand-700 hover:text-brand-600 transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-bold text-brand-700 transition-colors hover:text-brand-600 sm:self-auto"
             >
               همه دسته‌بندی‌ها
               <ChevronLeft className="size-4" />
             </Link>
           }
         />
-        <FeaturedCategoryGrid items={featuredCats} />
+        <FeaturedCategoryGrid items={categories} limitOnMobile />
       </div>
     </section>
   );
@@ -316,12 +315,13 @@ export function FormulationsSection() {
   const { items, error } = useFormulations();
 
   return (
-    <section className="bg-gradient-to-bl from-brand-100/70 via-brand-50 to-navy-50 py-12 md:py-16" aria-label="فرمول‌سازی">
+    <section className="bg-gradient-to-bl from-brand-100/70 via-brand-50 to-navy-50 py-7 sm:py-12 md:py-16" aria-label="فرمول‌سازی">
       <div className="max-w-7xl mx-auto px-4 lg:px-6">
         <SectionTitle
+          className="max-sm:mb-4 max-sm:gap-2 max-sm:[&_h2]:text-xl max-sm:[&_p]:text-[13px] max-sm:[&_p]:leading-6"
           eyebrow="فرمول‌سازی"
           title="برای تولیدتان چقدر ماده لازم دارید؟"
-          description="فرمول را انتخاب کنید و مقدار تولید را بنویسید تا وزن هر ماده و هزینهٔ کل را ببینید."
+          description="فرمول و مقدار تولید را مشخص کنید تا وزن و هزینهٔ مواد را ببینید."
           action={
             <Link href="/formulations" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-700 hover:text-brand-600">
               همه فرمول‌ها
@@ -357,15 +357,15 @@ function FormulationPreview({ items }: { items: FormulationView[] }) {
     : null;
 
   return (
-    <div className="grid overflow-hidden rounded-3xl border border-border bg-white card-shadow md:grid-cols-2 lg:grid-cols-[2fr_3fr]">
-      <div className="flex min-w-0 flex-col justify-center gap-5 bg-navy-900 bg-[linear-gradient(145deg,rgba(11,30,48,0.94),rgba(16,42,67,0.82)_48%,rgba(5,88,84,0.45)),url(/images/content/cat-laboratory.png)] bg-cover bg-center p-4 text-white sm:p-7 lg:p-9">
+    <div className="grid grid-cols-1 overflow-hidden rounded-2xl border border-border bg-white card-shadow sm:rounded-3xl md:grid-cols-2 lg:grid-cols-[2fr_3fr]">
+      <div className="flex min-w-0 flex-col justify-center gap-3 sm:gap-5 bg-navy-900 bg-[linear-gradient(145deg,rgba(11,30,48,0.94),rgba(16,42,67,0.82)_48%,rgba(5,88,84,0.45)),url(/images/content/cat-laboratory.png)] bg-cover bg-center p-4 text-white sm:p-7 lg:p-9">
         <div>
           <label htmlFor="home-formula" className="mb-2 flex items-center gap-2 text-sm font-bold">
             <FlaskConical className="size-5 text-brand-300" aria-hidden />
             فرمول تولید
           </label>
           <div className="relative flex min-h-12 w-full items-center gap-2 rounded-xl bg-white px-3 py-3 text-navy-900 focus-within:ring-2 focus-within:ring-brand-300 focus-within:ring-offset-2 focus-within:ring-offset-navy-900 sm:px-4">
-            <span aria-hidden="true" className="min-w-0 flex-1 text-base font-bold leading-6 [overflow-wrap:anywhere]">
+            <span aria-hidden="true" className="min-w-0 flex-1 text-sm font-bold leading-6 [overflow-wrap:anywhere] sm:text-base">
               {formula.name}
             </span>
             <ChevronDown className="size-5 shrink-0 text-brand-700" aria-hidden />
@@ -387,26 +387,26 @@ function FormulationPreview({ items }: { items: FormulationView[] }) {
         <div>
           <p className="mb-2 text-sm font-bold">مقدار تولید</p>
           <div className="text-navy-900">
-            <KgQtyInput className="w-full md:w-auto" value={quantity} onChange={setQuantity} unit="kg" maxKg={maxKg} error={!!error} />
+            <KgQtyInput className="w-full" value={quantity} onChange={setQuantity} unit="kg" maxKg={maxKg} error={!!error} />
           </div>
           {error && <p className="mt-2 text-xs leading-6 text-rose-200" role="alert">{error}</p>}
         </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-4 p-5 sm:p-7 lg:p-9">
+      <div className="flex min-w-0 flex-col gap-3 p-3.5 sm:gap-4 sm:p-7 lg:p-9">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-extrabold text-navy-900">مواد اولیه و بسته‌بندی‌ها</h3>
-          <span className="text-xs font-bold text-navy-500">{toFa(formula.ingredients.length)} ماده</span>
+          <h3 className="text-sm font-extrabold text-navy-900 sm:text-base">مواد اولیه و بسته‌بندی‌ها</h3>
+          <span className="shrink-0 text-xs font-bold text-navy-600">{toFa(formula.ingredients.length)} ماده</span>
         </div>
         <ul className="divide-y divide-border">
           {formula.ingredients.slice(0, 3).map((ingredient, index) => {
             const content = (
               <>
-                <img src={ingredient.image} alt="" className="size-10 shrink-0 rounded-lg border border-border object-cover" loading="lazy" />
-                <span className="min-w-0 flex-1 text-[13px] font-bold leading-6 text-navy-800 group-hover:text-brand-700">
+                <img src={ingredient.image} alt="" className="size-9 shrink-0 self-start rounded-lg border border-border object-cover sm:size-10 sm:self-center" loading="lazy" />
+                <span className="min-w-0 flex-1 text-[13px] font-bold leading-6 text-navy-800 [overflow-wrap:anywhere] group-hover:text-brand-700">
                   {ingredient.productName}
                   <IngredientPackages productId={ingredient.productId} />
                 </span>
-                <span className="shrink-0 text-xs font-extrabold text-brand-700">
+                <span className="max-w-[32%] shrink-0 text-end text-xs font-extrabold text-brand-700 [overflow-wrap:anywhere]">
                   {estimate && estimate.rows[index].kgPrice !== null ? formatWeightFa(estimate.rows[index].requiredKg) : "—"}
                 </span>
               </>
@@ -417,12 +417,12 @@ function FormulationPreview({ items }: { items: FormulationView[] }) {
                 {ingredient.slug ? (
                   <Link
                     href={`/product/${ingredient.slug}`}
-                    className="group flex items-center gap-3 rounded-lg py-2.5 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-700"
+                    className="group flex items-center gap-2 rounded-lg py-2.5 hover:bg-brand-50 sm:gap-3 focus-visible:outline-2 focus-visible:outline-brand-700"
                   >
                     {content}
                   </Link>
                 ) : (
-                  <div className="flex items-center gap-3 py-2.5">{content}</div>
+                  <div className="flex items-center gap-2 py-2.5 sm:gap-3">{content}</div>
                 )}
               </li>
             );
@@ -434,10 +434,10 @@ function FormulationPreview({ items }: { items: FormulationView[] }) {
         {estimate && estimate.rows.some((row) => row.kgPrice === null) && (
           <p className="text-xs leading-6 text-amber-800">وزن بعضی بسته‌ها مشخص نیست. برای جزئیات، واحد فروش هر ماده را بررسی کنید.</p>
         )}
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3 sm:gap-4 sm:pt-4">
           <div>
             <p className="text-xs font-bold text-navy-500">هزینه برآوردی مواد</p>
-            <p className="mt-1 text-lg font-extrabold text-navy-900">
+            <p className="mt-1 text-base font-extrabold text-navy-900 sm:text-lg">
               {estimate && estimate.rows.every((row) => row.lineTotal !== null)
                 ? `${formatNumberFa(estimate.totalPrice)} تومان`
                 : "—"}
@@ -446,7 +446,7 @@ function FormulationPreview({ items }: { items: FormulationView[] }) {
           {estimate && (
             <Link
               href={`/formulations/${formula.slug}?kg=${estimate.totalKg}`}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white hover:bg-brand-700"
+              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-700 px-3 text-[13px] font-bold text-white hover:bg-brand-800 sm:gap-2 sm:px-4 sm:text-sm"
             >
               جزئیات و سفارش
               <ChevronLeft className="size-4" aria-hidden />

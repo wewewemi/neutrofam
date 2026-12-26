@@ -14,7 +14,7 @@ export function IngredientPackages({ productId }: { productId: string }) {
   if (!packages?.length) return null;
 
   return (
-    <span className="mt-1 block text-[11px] font-medium leading-5 text-navy-600">
+    <span className="mt-1 block text-xs font-medium leading-5 text-navy-600 [overflow-wrap:anywhere]">
       {packages.map((pkg, index) => (
         <span key={pkg.id} className="inline-block max-w-full pe-1 last:pe-0">
           {pkg.label}{index < packages.length - 1 ? "، " : ""}
@@ -87,7 +87,7 @@ export function KgQtyInput({
         aria-label="کاهش"
         className={cn(
           "flex items-center justify-center text-navy-600 hover:bg-navy-50 transition-colors disabled:opacity-40",
-          size === "sm" ? "w-8" : "w-10"
+          size === "sm" ? "w-8" : "w-11"
         )}
         onClick={() => {
           const step = unit === "g" ? 100 : 0.1;
@@ -108,7 +108,7 @@ export function KgQtyInput({
         aria-label="مقدار موردنظر"
         className={cn(
           "min-w-0 flex-1 text-center font-extrabold text-navy-900 tabular-nums outline-none bg-white",
-          size === "sm" ? "w-20 text-sm py-1.5" : "w-28 text-base py-2"
+          size === "sm" ? "w-20 text-sm py-1.5" : "w-28 min-h-11 text-base py-2"
         )}
       />
       <button
@@ -117,7 +117,7 @@ export function KgQtyInput({
         disabled={current >= max}
         className={cn(
           "flex items-center justify-center text-navy-600 hover:bg-navy-50 transition-colors disabled:opacity-40",
-          size === "sm" ? "w-8" : "w-10"
+          size === "sm" ? "w-8" : "w-11"
         )}
         onClick={() => {
           const step = unit === "g" ? 100 : 0.1;
@@ -131,10 +131,12 @@ export function KgQtyInput({
           <button
             key={u}
             type="button"
+            aria-pressed={unit === u}
+            aria-label={u === "kg" ? "کیلوگرم" : "گرم"}
             onClick={() => onUnitChange(u)}
             className={cn(
-              "px-2.5 text-[11px] font-extrabold transition-colors",
-              unit === u ? "bg-brand-600 text-white" : "text-navy-400 hover:text-navy-600 bg-white"
+              "min-w-10 px-2 text-xs font-extrabold transition-colors",
+              unit === u ? "bg-brand-700 text-white" : "text-navy-600 hover:text-navy-800 bg-white"
             )}
           >
             {u === "kg" ? "kg" : "g"}

@@ -6,40 +6,52 @@ import { Brand, Category, FaqItem, Solution, ShippingMethod, PaymentMethod } fro
 
 export const categories: Category[] = [
   {
+    id: "surfactants",
+    name: "سورفکتانت‌ها",
+    englishName: "Surfactants",
+    description: "مواد فعال سطحی برای تولید شوینده‌ها و شامپو",
+    image: "/images/content/cat-detergent.png",
+    icon: "Waves",
+  },
+  {
+    id: "solvents",
+    name: "حلال‌ها و گلیکول‌ها",
+    englishName: "Solvents & Glycols",
+    description: "حلال‌ها، گلیسیرین و پروپیلن گلیکول",
+    image: "/images/content/hero-droplet.jpg",
+    icon: "Droplets",
+  },
+  {
+    id: "acids-bases",
+    name: "اسیدها و بازها",
+    englishName: "Acids & Bases",
+    description: "اسیدها و قلیاهای صنعتی برای تنظیم pH",
+    image: "/images/content/cat-industrial.png",
+    icon: "Atom",
+  },
+  {
     id: "raw-materials",
-    name: "مواد اولیه شیمیایی",
-    englishName: "Chemical Raw Materials",
-    description: "مواد اولیه پایه برای تولید محصولات شوینده، آرایشی و صنعتی",
+    name: "افزودنی‌های شیمیایی",
+    englishName: "Chemical Additives",
+    description: "غلظت‌دهنده‌ها، صمغ‌ها و رنگدانه‌ها",
     image: "/images/content/cat-raw.png",
     icon: "FlaskConical",
-    featured: true,
   },
   {
-    id: "industrial",
-    name: "مواد شیمیایی صنعتی",
-    englishName: "Industrial Chemicals",
-    description: "مواد شیمیایی مورد نیاز صنایع تولیدی، تصفیه آب و خطوط تولید",
-    image: "/images/content/cat-industrial.png",
-    icon: "Factory",
-    featured: true,
-  },
-  {
-    id: "detergent-ingredients",
-    name: "مواد اولیه شوینده",
-    englishName: "Detergent Ingredients",
-    description: "مواد اولیه مایعات ظرفشویی، شامپو، مایع دستشویی و پودر لباسشویی",
-    image: "/images/content/cat-detergent.png",
-    icon: "SprayCan",
-    featured: true,
-  },
-  {
-    id: "personal-care",
-    name: "مواد اولیه آرایشی و بهداشتی",
-    englishName: "Personal Care Ingredients",
-    description: "مواد اولیه محصولات مراقبت از پوست، مو و بهداشت شخصی",
+    id: "preservatives",
+    name: "مواد نگهدارنده",
+    englishName: "Preservatives",
+    description: "نگهدارنده‌ها و عوامل پایدارکنندهٔ فرمول",
     image: "/images/content/cat-personal.png",
-    icon: "Sparkles",
-    featured: true,
+    icon: "ShieldPlus",
+  },
+  {
+    id: "emulsifiers",
+    name: "روغن‌ها و امولسیفایرها",
+    englishName: "Oils & Emulsifiers",
+    description: "روغن‌های پایه، موم‌ها و مواد ترکیب‌کنندهٔ آب و روغن",
+    image: "/images/content/solutions-cosmetic.png",
+    icon: "Blend",
   },
   {
     id: "hygiene",
@@ -48,66 +60,28 @@ export const categories: Category[] = [
     description: "محصولات بهداشتی آماده برای مصارف عمومی و سازمانی",
     image: "/images/content/cat-hygiene.png",
     icon: "ShieldCheck",
-    featured: true,
   },
   {
     id: "laboratory",
     name: "مواد آزمایشگاهی",
     englishName: "Laboratory Materials",
-    description: "معرف‌ها، حلال‌ها و مواد مصرفی آزمایشگاهی با درجه خلوص بالا",
+    description: "مواد مصرفی آزمایشگاهی و آب مقطر",
     image: "/images/content/cat-laboratory.png",
     icon: "Microscope",
-    featured: true,
-  },
-  {
-    id: "surfactants",
-    name: "سورفکتانت‌ها",
-    englishName: "Surfactants",
-    description: "مواد فعال سطحی آنیونی، کاتیونی و غیر یونی",
-    image: null,
-    icon: "Waves",
-  },
-  {
-    id: "solvents",
-    name: "حلال‌ها",
-    englishName: "Solvents",
-    description: "حلال‌های آلی و معدنی برای صنایع مختلف",
-    image: null,
-    icon: "Droplets",
-  },
-  {
-    id: "acids-bases",
-    name: "اسیدها و بازها",
-    englishName: "Acids & Bases",
-    description: "اسیدها و قلیاهای صنعتی با گریدهای متنوع",
-    image: null,
-    icon: "Atom",
-  },
-  {
-    id: "preservatives",
-    name: "مواد نگهدارنده",
-    englishName: "Preservatives",
-    description: "سیستم‌های نگهدارنده برای محصولات آرایشی و شوینده",
-    image: null,
-    icon: "ShieldPlus",
-  },
-  {
-    id: "emulsifiers",
-    name: "امولسیفایرها",
-    englishName: "Emulsifiers",
-    description: "امولسیفایرها و نرم‌کننده‌ها برای ترکیب آب و روغن",
-    image: null,
-    icon: "Blend",
-  },
-  {
-    id: "oils-waxes",
-    name: "روغن‌ها و موم‌ها",
-    englishName: "Oils & Waxes",
-    description: "روغن‌های پایه، موم‌ها و استرها برای مصارف صنعتی و آرایشی",
-    image: null,
-    icon: "Droplet",
   },
 ];
+
+const previousCategories = new Map([
+  ["detergent-ingredients", "surfactants"],
+  ["industrial", "acids-bases"],
+  ["personal-care", "solvents"],
+  ["oils-waxes", "emulsifiers"],
+]);
+
+export function resolveCategoryId(id: string) {
+  return previousCategories.get(id) ?? id;
+}
+
 
 /* ------------------------------------------------------------------ */
 /* Brands / manufacturers                                              */
@@ -292,7 +266,7 @@ export const solutions: Solution[] = [
     description:
       "کیت کامل مواد اولیه خطوط تولید مایع ظرفشویی، مایع دستشویی، شامپو و پودر لباسشویی با فرمولاسیون راهنما.",
     image: "/images/content/solutions-detergent.png",
-    categories: ["surfactants", "detergent-ingredients", "preservatives"],
+    categories: ["surfactants", "preservatives", "hygiene"],
     icon: "SprayCan",
   },
   {
@@ -301,7 +275,7 @@ export const solutions: Solution[] = [
     description:
       "امولسیفایرها، مواد نگهدارنده، روغن‌ها و فعال‌کننده‌های مورد نیاز تولید کرم، لوسیون و محصولات مراقبت از پوست.",
     image: "/images/content/solutions-cosmetic.png",
-    categories: ["personal-care", "emulsifiers", "oils-waxes"],
+    categories: ["emulsifiers", "raw-materials"],
     icon: "Sparkles",
   },
   {
@@ -310,7 +284,7 @@ export const solutions: Solution[] = [
     description:
       "اسیدها، بازها و مواد شیمیایی صنعتی برای تصفیه آب، خنک‌کاری، تمیزکاری صنعتی و خطوط تولید.",
     image: "/images/content/solutions-industrial.png",
-    categories: ["industrial", "acids-bases", "solvents"],
+    categories: ["acids-bases", "solvents", "laboratory"],
     icon: "Factory",
   },
 ];

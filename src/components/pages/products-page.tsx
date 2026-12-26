@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { ProductCard } from "@/components/shared/product-card";
 import { Breadcrumbs, EmptyState, ProductGridSkeleton } from "@/components/shared/ui-bits";
-import { categories, brands } from "@/lib/data/reference";
+import { categories, brands, resolveCategoryId } from "@/lib/data/reference";
 import { products, getMinPrice } from "@/lib/data/products";
 import { formatNumberFa } from "@/lib/format";
 import { useHashRoute, navigate } from "@/lib/router";
@@ -43,7 +43,7 @@ interface Filters {
 function parseFilters(query: URLSearchParams): Filters {
   return {
     q: query.get("q") ?? "",
-    category: query.get("category") ?? "",
+    category: resolveCategoryId(query.get("category") ?? ""),
     brand: query.get("brand") ?? "",
     min: query.get("min") ?? "",
     max: query.get("max") ?? "",

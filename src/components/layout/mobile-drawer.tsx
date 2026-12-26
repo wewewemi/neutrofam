@@ -12,6 +12,8 @@ import {
   ScrollText,
   Truck,
   Store,
+  LayoutGrid,
+  FlaskConical,
 } from "lucide-react";
 import { Logo } from "@/components/shared/brand";
 import { Link } from "@/lib/router";
@@ -34,7 +36,7 @@ export function MobileDrawer() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[70] bg-navy-950/50 backdrop-blur-sm md:hidden"
+            className="fixed inset-0 z-[70] bg-navy-950/50 backdrop-blur-sm lg:hidden"
             onClick={() => setOpen(false)}
           />
           <motion.aside
@@ -42,7 +44,7 @@ export function MobileDrawer() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed top-0 bottom-0 right-0 z-[71] w-[86vw] max-w-[360px] bg-white md:hidden flex flex-col shadow-2xl"
+            className="fixed top-0 bottom-0 right-0 z-[71] w-[86vw] max-w-[360px] bg-white lg:hidden flex flex-col shadow-2xl"
             aria-label="منوی موبایل"
           >
             {/* Header */}
@@ -63,6 +65,8 @@ export function MobileDrawer() {
               <nav className="py-2" aria-label="پیوندهای منو">
                 {[
                   { href: "/products", label: "فروشگاه محصولات", icon: Store },
+                  { href: "/categories", label: "دسته‌بندی‌ها", icon: LayoutGrid, tablet: true },
+                  { href: "/formulations", label: "فرمول‌سازی", icon: FlaskConical, tablet: true },
                   { href: "/blog", label: "مجله نوتروفام", icon: BookOpen },
                   { href: "/about", label: "درباره نوتروفام", icon: Info },
                   { href: "/contact", label: "تماس با ما", icon: Phone },
@@ -73,9 +77,9 @@ export function MobileDrawer() {
                     key={l.href}
                     href={l.href}
                     onClick={() => setOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-navy-700 hover:bg-navy-50 transition-colors"
+                    className={`items-center gap-3 px-4 py-3 text-sm font-semibold text-navy-700 hover:bg-brand-50 transition-colors ${l.tablet ? "hidden md:flex" : "flex"}`}
                   >
-                    <l.icon className="size-4.5 text-navy-400" />
+                    <l.icon className="size-4.5 text-brand-700" />
                     {l.label}
                   </Link>
                 ))}

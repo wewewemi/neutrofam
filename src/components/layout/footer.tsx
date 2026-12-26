@@ -44,7 +44,7 @@ export function Footer() {
     {
       title: "دسته‌بندی محصولات",
       links: [
-        ...categories.slice(0, 5).map((category) => ({
+        ...categories.map((category) => ({
           href: `/products?category=${category.id}`,
           label: category.name,
         })),

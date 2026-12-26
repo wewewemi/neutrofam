@@ -41,6 +41,14 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-panel: calc(var(--radius) + 4px);
+  --spacing-control: 2.75rem;
+  --spacing-gutter: clamp(1rem, 3vw, 1.5rem);
+  --spacing-section: clamp(2rem, 5vw, 4rem);
+  --text-section: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  --text-section--line-height: 1.5;
+  --shadow-panel: 0 1px 2px rgb(16 42 67 / 4%), 0 6px 20px -8px rgb(16 42 67 / 12%);
+  --shadow-flyout: 0 16px 48px -12px rgb(16 42 67 / 22%), 0 2px 6px rgb(16 42 67 / 5%);
 }
 
 /* NEUTROFAM brand scale tokens */
@@ -74,25 +82,25 @@
 
 :root {
   --radius: 0.75rem;
-  --background: #f7f9f8;
-  --foreground: #263238;
+  --background: var(--color-offwhite);
+  --foreground: var(--color-charcoal);
   --card: #ffffff;
-  --card-foreground: #263238;
+  --card-foreground: var(--color-navy-900);
   --popover: #ffffff;
   --popover-foreground: #263238;
-  --primary: #0d9488;
+  --primary: var(--color-brand-700);
   --primary-foreground: #ffffff;
-  --secondary: #102a43;
+  --secondary: var(--color-navy-900);
   --secondary-foreground: #ffffff;
   --muted: #f0f4f8;
   --muted-foreground: #5a7086;
-  --accent: #e9efee;
-  --accent-foreground: #102a43;
+  --accent: var(--color-brand-50);
+  --accent-foreground: var(--color-brand-800);
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   --border: #e4eae9;
   --input: #d8e2e0;
-  --ring: #0d9488;
+  --ring: var(--color-brand-700);
   --chart-1: #0d9488;
   --chart-2: #102a43;
   --chart-3: #46b8a8;
@@ -119,6 +127,16 @@
     @apply bg-background text-foreground;
     font-feature-settings: "ss01";
     text-rendering: optimizeLegibility;
+  }
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  :where(button, select):not(:disabled) {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
   }
   ::selection {
     background: rgba(13, 148, 136, 0.18);
@@ -172,15 +190,11 @@
 }
 
 .card-shadow {
-  box-shadow:
-    0 1px 2px rgba(16, 42, 67, 0.04),
-    0 4px 16px -4px rgba(16, 42, 67, 0.08);
+  box-shadow: var(--shadow-panel);
 }
 
 .card-shadow-hover {
-  box-shadow:
-    0 2px 4px rgba(16, 42, 67, 0.05),
-    0 16px 32px -8px rgba(16, 42, 67, 0.16);
+  box-shadow: var(--shadow-flyout);
 }
 
 /* thin elegant scrollbars */

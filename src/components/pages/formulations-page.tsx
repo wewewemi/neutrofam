@@ -111,18 +111,17 @@ export function FormulationsPage() {
               className="group flex flex-col rounded-2xl border border-border bg-white card-shadow hover:card-shadow-hover transition-shadow overflow-hidden"
             >
               <div className="border-b border-dashed border-border p-4 sm:p-5 sm:pb-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="hidden size-10 rounded-xl bg-brand-50 text-brand-700 sm:flex items-center justify-center">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                  <div className="hidden size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-700 sm:flex">
                     <Beaker className="size-5" />
                   </div>
-                  <h2 className="min-w-0 font-extrabold leading-6 text-navy-900 [overflow-wrap:anywhere] sm:hidden">{f.name}</h2>
-                  <span className="shrink-0 rounded-full bg-navy-50 px-2.5 py-1 text-[11px] font-bold text-navy-600">
+                  <h2 className="font-extrabold leading-6 text-navy-900 [overflow-wrap:anywhere] transition-colors group-hover:text-brand-700 sm:col-span-2 sm:row-start-2">
+                    {f.name}
+                  </h2>
+                  <span className="rounded-full bg-navy-50 px-2.5 py-1 text-[11px] font-bold text-navy-600">
                     {toFaDigits(f.ingredients.length)} ماده اولیه
                   </span>
                 </div>
-                <h2 className="mt-3 hidden font-extrabold leading-7 text-navy-900 [overflow-wrap:anywhere] transition-colors group-hover:text-brand-700 sm:block">
-                  {f.name}
-                </h2>
                 {f.description && (
                   <p className="mt-1.5 line-clamp-2 text-[13px] leading-6 text-navy-600">{f.description}</p>
                 )}
@@ -334,7 +333,7 @@ export function FormulationCalculatorPage() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 lg:px-6 py-3 sm:py-6 md:py-8">
+    <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-6 md:py-8">
       <MobileCartBar amount={missingWeight || requestError ? null : calc?.totalPrice ?? null} caption="هزینه کل مواد">
         {purchaseAction}
       </MobileCartBar>
@@ -348,7 +347,7 @@ export function FormulationCalculatorPage() {
         />
       </div>
 
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px] gap-x-6 gap-y-3 sm:gap-y-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px] gap-x-6 gap-y-3 sm:gap-y-6 items-start">
         {/* Calculator sidebar */}
         <aside className="contents lg:sticky lg:top-[172px] lg:col-start-2 lg:row-start-1 lg:block lg:space-y-4">
           <div className="rounded-2xl border border-border bg-white card-shadow px-4 py-3 sm:p-5">
@@ -360,10 +359,9 @@ export function FormulationCalculatorPage() {
               مقدار تولید خود را وارد کنید
             </p>
 
-            <div className="mt-2 space-y-1 sm:mt-4 sm:space-y-2">
-              <label className="block text-[12px] font-bold text-navy-600">مقدار تولید به کیلوگرم</label>
+            <div className="mt-3 space-y-1 sm:mt-4 sm:space-y-2">
               <KgQtyInput
-                className="w-full md:w-auto"
+                className="w-full"
                 value={qtyInput}
                 onChange={(v) => {
                   setTouched(true);
@@ -394,21 +392,21 @@ export function FormulationCalculatorPage() {
 
             {/* result summary */}
             {calc && requested !== null && !requestError ? (
-              <div className="mt-4 rounded-xl border border-brand-200 bg-brand-50/60 p-4 space-y-2.5">
-                <div className="flex items-center justify-between text-[13px]">
+              <div className="mt-3 rounded-xl border border-brand-200 bg-brand-50/60 p-3 space-y-2 sm:mt-4 sm:p-4 sm:space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[13px]">
                   <span className="text-navy-600 font-bold">مقدار نهایی</span>
                   <span className="font-extrabold text-navy-900">{formatWeightFa(requested)}</span>
                 </div>
-                <div className="flex items-center justify-between text-[13px]">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[13px]">
                   <span className="text-navy-600 font-bold">مجموع مواد لازم</span>
                   <span className="font-extrabold text-emerald-700 flex items-center gap-1">
-                    <CheckCircle2 className="size-4" />
-                    {formatWeightFa(calc.totalKg)} (دقیقاً برابر)
+                    <CheckCircle2 className="size-4 shrink-0" aria-label="برابر با مقدار نهایی" />
+                    {formatWeightFa(calc.totalKg)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[13px]">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[13px]">
                   <span className="text-navy-600 font-bold">هزینه کل مواد</span>
-                  <span className="font-extrabold text-brand-700 text-[15px]">
+                  <span className="font-extrabold text-brand-700 text-[15px] [overflow-wrap:anywhere]">
                     {missingWeight ? "—" : `${formatNumberFa(calc.totalPrice)} تومان`}
                   </span>
                 </div>
@@ -445,13 +443,13 @@ export function FormulationCalculatorPage() {
         <div className="contents lg:col-start-1 lg:row-start-1 lg:block lg:overflow-hidden lg:rounded-2xl lg:border lg:border-border lg:bg-white lg:card-shadow">
           <div className="order-first overflow-hidden rounded-2xl border border-border bg-white card-shadow lg:rounded-none lg:border-0 lg:shadow-none">
             <div className="flex items-center justify-between gap-3 px-4 py-3 sm:p-5 sm:pb-4 border-border lg:border-b bg-gradient-to-l from-brand-50/70 to-transparent">
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <div className="size-9 sm:size-11 shrink-0 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-600/25">
                   <Beaker className="size-5.5" />
                 </div>
                 <div>
-                  <h1 className="text-base sm:text-lg md:text-xl font-extrabold text-navy-900">{data.name}</h1>
-                  <p className="text-[12px] text-navy-400 mt-0.5">
+                  <h1 className="text-base sm:text-lg md:text-xl font-extrabold text-navy-900 [overflow-wrap:anywhere]">{data.name}</h1>
+                  <p className="text-[12px] text-navy-600 mt-0.5">
                     پایه فرمول: {formatWeightFa(data.baseTotalKg)} • {toFaDigits(data.ingredients.length)} ماده اولیه
                   </p>
                 </div>
@@ -459,13 +457,14 @@ export function FormulationCalculatorPage() {
             </div>
 
             {data.description && (
-              <p className="text-[13px] text-navy-500 leading-6 px-4 py-2 sm:leading-7 sm:px-5 sm:py-4 border-t border-dashed border-border lg:border-t-0 lg:border-b">
+              <p className="text-[13px] text-navy-600 leading-6 px-4 py-2 [overflow-wrap:anywhere] sm:leading-7 sm:px-5 sm:py-4 border-t border-dashed border-border lg:border-t-0 lg:border-b">
                 {data.description}
               </p>
             )}
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-border bg-white card-shadow lg:rounded-none lg:border-0 lg:shadow-none">
+            <h2 className="border-b border-border bg-navy-50 px-4 py-3 text-sm font-extrabold text-navy-900 md:hidden">مواد اولیه فرمول</h2>
             <table className="block w-full text-sm md:table md:table-fixed">
               <caption className="sr-only">مواد اولیه فرمول {data.name}</caption>
               <thead className="sr-only md:not-sr-only md:table-header-group">
@@ -486,7 +485,7 @@ export function FormulationCalculatorPage() {
                   return (
                     <tr
                       key={ing.productId}
-                      className="grid grid-cols-2 gap-3 p-4 md:table-row md:p-0 md:hover:bg-navy-50/40"
+                      className="grid grid-cols-2 gap-x-3 gap-y-2.5 p-3 sm:p-4 md:table-row md:p-0 md:hover:bg-navy-50/40"
                     >
                       <th scope="row" className="col-span-2 min-w-0 text-start md:px-4 md:py-4">
                         <Link href={`/product/${ing.slug}`} className="group flex items-start gap-3 md:items-center">
@@ -504,34 +503,34 @@ export function FormulationCalculatorPage() {
                           </span>
                         </Link>
                       </th>
-                      <td className="col-span-2 flex items-center justify-between border-t border-border pt-3 md:table-cell md:border-0 md:px-1 md:py-4 md:text-center">
-                        <span className="text-xs text-navy-500 md:hidden">درصد ترکیب</span>
+                      <td className="flex items-center justify-between gap-1 md:table-cell md:px-1 md:py-4 md:text-center">
+                        <span className="text-xs text-navy-600 md:hidden">سهم ماده</span>
                         <span className="inline-block rounded-full bg-brand-50 px-2 py-1 text-xs font-bold text-brand-800" dir="ltr">
                           {percent}٪
                         </span>
                       </td>
-                      <td className="min-w-0 rounded-xl bg-navy-50/60 p-3 md:table-cell md:rounded-none md:bg-transparent md:px-1 md:py-4 md:text-center">
-                        <span className="mb-1 block text-xs text-navy-500 md:hidden">مقدار پایه</span>
-                        <span className="text-[13px] font-bold text-navy-700">
+                      <td className="min-w-0 flex items-center justify-between gap-1 md:table-cell md:px-1 md:py-4 md:text-center">
+                        <span className="text-xs text-navy-600 md:hidden">پایه</span>
+                        <span className="text-[12px] font-bold text-navy-700 [overflow-wrap:anywhere] sm:text-[13px]">
                           {weight ? formatWeightFa(ing.qtyKg) : "—"}
                         </span>
                       </td>
-                      <td className="min-w-0 rounded-xl bg-brand-50 p-3 md:table-cell md:rounded-none md:bg-brand-50/60 md:px-1 md:py-4 md:text-center">
+                      <td className="min-w-0 rounded-lg bg-brand-50 p-2.5 md:table-cell md:rounded-none md:bg-brand-50/60 md:px-1 md:py-4 md:text-center">
                         <span className="mb-1 block text-xs text-brand-700 md:hidden">مقدار لازم</span>
-                        <span className="text-[13px] font-extrabold text-brand-800">
+                        <span className="text-[13px] font-extrabold text-brand-800 [overflow-wrap:anywhere]">
                           {row && weight ? formatWeightFa(row.requiredKg) : "—"}
                         </span>
                       </td>
-                      <td className="min-w-0 px-1 md:table-cell md:py-4 md:text-center">
-                        <span className="mb-1 block text-xs text-navy-500 md:hidden">قیمت هر کیلو</span>
-                        <span className="text-[13px] font-bold text-navy-700 tabular-nums">
+                      <td className="min-w-0 rounded-lg bg-navy-50/70 p-2.5 md:table-cell md:rounded-none md:bg-transparent md:px-1 md:py-4 md:text-center">
+                        <span className="mb-1 block text-xs text-navy-600 md:hidden">قیمت هر کیلو</span>
+                        <span className="text-[13px] font-bold text-navy-700 tabular-nums [overflow-wrap:anywhere]">
                           {ing.kgPrice !== null ? formatNumberFa(ing.kgPrice) : "—"}
                           {weight && <span className="ms-1 text-[11px] font-medium md:hidden">تومان</span>}
                         </span>
                       </td>
-                      <td className="min-w-0 px-1 md:table-cell md:py-4 md:text-center">
-                        <span className="mb-1 block text-xs text-navy-500 md:hidden">مبلغ</span>
-                        <span className="text-[13px] font-extrabold text-navy-900 tabular-nums">
+                      <td className="col-span-2 flex min-w-0 flex-wrap items-center justify-between gap-2 border-t border-dashed border-border pt-2.5 md:table-cell md:border-0 md:px-1 md:py-4 md:text-center">
+                        <span className="text-xs font-bold text-navy-600 md:hidden">هزینه این ماده</span>
+                        <span className="text-[13px] font-extrabold text-navy-900 tabular-nums [overflow-wrap:anywhere]">
                           {row?.lineTotal != null ? formatNumberFa(row.lineTotal) : "—"}
                           {row?.lineTotal != null && <span className="ms-1 text-[11px] font-medium md:hidden">تومان</span>}
                         </span>
@@ -543,7 +542,7 @@ export function FormulationCalculatorPage() {
             </table>
 
             {calc && (
-              <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-t border-border bg-navy-50 text-[13px]">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-4 sm:px-5 border-t border-border bg-navy-50 text-[13px]">
                 <span className="font-bold text-navy-600 flex items-center gap-1.5">
                   <Scale className="size-4 text-brand-600" />
                   مجموع مواد

@@ -28,23 +28,23 @@ export function SectionTitle({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8",
+        "flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5 md:mb-8",
         align === "center" && "sm:flex-col sm:items-center text-center",
         className
       )}
     >
       <div className={cn(align === "center" && "flex flex-col items-center")}>
         {eyebrow && (
-          <span className="inline-flex items-center gap-2 text-brand-600 text-sm font-bold mb-2">
+          <span className="inline-flex items-center gap-2 text-brand-700 text-sm font-bold mb-2">
             <span className="h-px w-6 bg-brand-500 rounded-full inline-block" />
             {eyebrow}
           </span>
         )}
-        <h2 className="text-2xl md:text-[1.75rem] font-extrabold text-navy-900 leading-snug">
+        <h2 className="text-section font-extrabold text-navy-900">
           {title}
         </h2>
         {description && (
-          <p className="text-navy-500 text-sm md:text-[0.95rem] mt-2 max-w-2xl leading-7">
+          <p className="text-navy-600 text-sm md:text-[0.95rem] mt-2 max-w-2xl leading-7">
             {description}
           </p>
         )}
