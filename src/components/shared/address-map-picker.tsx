@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, MapPin, Minus, Plus } from "lucide-react";
-import { toFa } from "@/lib/format";
+import { Loader2, Minus, Plus } from "lucide-react";
+import { toEn } from "@/lib/format";
 
 /* ------------------------------------------------------------------ */
 /* Address map picker — an OPTIONAL alternative to typing the address  */
@@ -12,7 +12,7 @@ import { toFa } from "@/lib/format";
 /* and the picker:                                                      */
 /*   1. drops a pin on the clicked spot,                                 */
 /*   2. reverse-geocodes it (OSM Nominatim, Persian results),            */
-/*   3. hands province / city / postal code / full address back to the   */
+/*   3. hands province / city / full address back to the   */
 /*      parent form, which fills the corresponding (still editable)      */
 /*      fields — so manual entry and map picking can be combined.        */
 /* ------------------------------------------------------------------ */
@@ -43,11 +43,18 @@ export interface MapPickResult {
   province?: string;
   city?: string;
   fullAddress?: string;
-  postalCode?: string;
 }
 
 interface NominatimAddress {
   road?: string;
+  residential?: string;
+  alley?: string;
+  path?: string;
+  service?: string;
+  building?: string;
+  locality?: string;
+  district?: string;
+  block?: string;
   pedestrian?: string;
   footway?: string;
   house_number?: string;
@@ -67,47 +74,36 @@ interface NominatimAddress {
 async function reverseGeocode(lat: number, lng: number): Promise<MapPickResult | null> {
   try {
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&accept-language=fa`,
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=fa`,
       { headers: { Accept: "application/json" } }
     );
     if (!res.ok) return null;
     const data = (await res.json()) as { address?: NominatimAddress; display_name?: string };
     const a = data.address ?? {};
 
-    /* street-level detail for the full-address field — province/city
-       are separate fields, so keep them out of this string */
-    const streetParts = [
-      a.road ?? a.pedestrian ?? a.footway,
-      a.house_number,
-      a.neighbourhood ?? a.quarter ?? a.suburb,
-      a.city_district,
-    ].filter((p): p is string => Boolean(p));
-    const fullAddress =
-      streetParts.length > 0
-        ? streetParts.join("، ")
-        : String(data.display_name ?? "").split("، ").slice(0, 4).join("، ");
-
-    const city = a.city ?? a.town ?? a.village ?? a.municipality ?? a.county ?? "";
-    const postalCode = String(a.postcode ?? "").replace(/\D/g, "");
-
-    /* Nominatim prefixes Iranian admin names («استان تهران»،
-       «شهرستان تهران») — strip the prefixes so the values match the
-       fixed option lists of the form (plain «تهران») */
-    const rawState = String(a.state ?? "").trim().replace(/^استان\s+/, "");
+    const city = (a.city ?? a.town ?? a.village ?? a.municipality ?? a.county ?? "")
+      .trim().replace(/^(?:شهرستان|شهر)\s+/, "");
+    const province = a.state?.trim().replace(/^استان\s+/, "");
+    const parts = [
+      a.city_district, a.district, a.suburb, a.quarter, a.neighbourhood, a.locality,
+      a.road, a.residential, a.pedestrian, a.service, a.alley, a.footway, a.path,
+      a.block, a.building,
+    ];
+    const excluded = new Set([city, province, a.state, a.county, a.house_number, a.postcode, "ایران"]);
+    const details = parts.filter((part): part is string => Boolean(part?.trim()));
+    const fallback = (data.display_name ?? "").split(/[,،]/).map((part) => part.trim());
+    const fullAddress = [...new Set((details.length ? details : fallback)
+      .map((part) => part.trim())
+      .filter((part) => part && !excluded.has(part) && !/^\d{10}$/.test(toEn(part))))].join("، ");
 
     return {
-      province: rawState || undefined,
-      city: city.trim().replace(/^شهرستان\s+/, "") || undefined,
-      fullAddress: fullAddress.trim() || undefined,
-      postalCode: /^\d{10}$/.test(postalCode) ? postalCode : undefined,
+      province,
+      city: city || undefined,
+      fullAddress: fullAddress || undefined,
     };
   } catch {
     return null;
   }
-}
-
-function formatCoord(n: number): string {
-  return toFa(n.toFixed(5));
 }
 
 export function AddressMapPicker({
@@ -124,14 +120,9 @@ export function AddressMapPicker({
   onPickRef.current = onPick;
 
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const [center, setCenter] = useState<[number, number]>(DEFAULT_CENTER); /* [lat, lng] */
-  const [zoom, setZoom] = useState(DEFAULT_ZOOM);
+  const [{ center, zoom }, setView] = useState({ center: DEFAULT_CENTER, zoom: DEFAULT_ZOOM });
   const [marker, setMarker] = useState<[number, number] | null>(null);
   const [status, setStatus] = useState<"ready" | "geocoding" | "done" | "error">("ready");
-  const [message, setMessage] = useState(
-    "برای انتخاب محل، نقشه را جابه‌جا کنید و روی مقصد کلیک کنید — فیلدهای آدرس خودکار پر می‌شوند."
-  );
-
   /* keep the tile math in sync with the container size (modal open
      animation, window resize, …) */
   useEffect(() => {
@@ -141,7 +132,19 @@ export function AddressMapPicker({
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
-    return () => ro.disconnect();
+    const onWheel = (event: WheelEvent) => {
+      if (!event.deltaY) return;
+      event.preventDefault();
+      const bounds = el.getBoundingClientRect();
+      const dx = event.clientX - bounds.left - bounds.width / 2;
+      const dy = event.clientY - bounds.top - bounds.height / 2;
+      changeZoom(event.deltaY < 0 ? 1 : -1, dx, dy);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      ro.disconnect();
+    };
   }, []);
 
   const cx = size.w / 2;
@@ -179,20 +182,16 @@ export function AddressMapPicker({
     setMarker([lat, lng]);
     busyRef.current = true;
     setStatus("geocoding");
-    setMessage("در حال دریافت آدرس از روی نقشه…");
     try {
       const result = await reverseGeocode(lat, lng);
-      if (result) {
+      if (result?.fullAddress) {
         onPickRef.current(result);
         setStatus("done");
-        setMessage("آدرس روی فیلدها اعمال شد؛ در صورت نیاز می‌توانید آن را ویرایش کنید.");
       } else {
         setStatus("error");
-        setMessage("دریافت آدرس از سرویس نقشه ممکن نشد؛ لطفاً آدرس را دستی وارد یا تکمیل کنید.");
       }
     } catch {
       setStatus("error");
-      setMessage("خطا در ارتباط با سرویس نقشه؛ لطفاً آدرس را دستی وارد کنید.");
     } finally {
       busyRef.current = false;
     }
@@ -223,7 +222,7 @@ export function AddressMapPicker({
     /* the grabbed point stays under the pointer: dragging right moves
        the map content right, so the center travels west (−dx) — same
        for the vertical axis */
-    setCenter([yToLat(d.baseWorldY - dy, zoom), xToLng(d.baseWorldX - dx, zoom)]);
+    setView({ center: [yToLat(d.baseWorldY - dy, zoom), xToLng(d.baseWorldX - dx, zoom)], zoom });
   };
 
   const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -233,13 +232,20 @@ export function AddressMapPicker({
     if (d.movedPx < 5) {
       /* a click/tap, not a drag → pick the spot under the pointer */
       const rect = e.currentTarget.getBoundingClientRect();
-      void pickAt(e.clientX - rect.left, e.clientY - rect.top);
+      void pickAt(e.clientX - rect.left - e.currentTarget.clientLeft, e.clientY - rect.top - e.currentTarget.clientTop);
     }
   };
 
-  const changeZoom = (delta: number) =>
-    setZoom((z) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z + delta)));
-
+  function changeZoom(delta: number, dx = 0, dy = 0) {
+    setView((view) => {
+      const next = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, view.zoom + delta));
+      if (next === view.zoom) return view;
+      const scale = 2 ** (next - view.zoom);
+      const x = (lngToX(view.center[1], view.zoom) + dx) * scale - dx;
+      const y = (latToY(view.center[0], view.zoom) + dy) * scale - dy;
+      return { zoom: next, center: [yToLat(y, next), xToLng(x, next)] };
+    });
+  }
   const markerLeft = marker ? lngToX(marker[1], zoom) - worldX + cx : 0;
   const markerTop = marker ? latToY(marker[0], zoom) - worldY + cy : 0;
 
@@ -305,6 +311,15 @@ export function AddressMapPicker({
           </button>
         </div>
 
+        {status === "geocoding" && (
+          <Loader2 className="absolute right-3 top-3 size-5 animate-spin text-brand-700" aria-label="در حال دریافت آدرس" />
+        )}
+        {status === "error" && (
+          <span dir="rtl" role="alert" className="absolute right-2 top-2 rounded-lg bg-white px-2 py-1 text-xs text-rose-700">
+            آدرس پیدا نشد. دستی وارد کنید.
+          </span>
+        )}
+
         {/* Required OSM attribution */}
         <a
           href="https://www.openstreetmap.org/copyright"
@@ -316,30 +331,6 @@ export function AddressMapPicker({
         </a>
       </div>
 
-      <p
-        className={
-          "mt-2 flex items-start gap-1.5 text-[11.5px] leading-6 " +
-          (status === "error"
-            ? "text-rose-600"
-            : status === "done"
-              ? "text-emerald-700"
-              : "text-navy-500")
-        }
-        role="status"
-      >
-        {status === "geocoding" && (
-          <Loader2 className="size-3.5 shrink-0 animate-spin translate-y-1" />
-        )}
-        {status === "done" && <MapPin className="size-3.5 shrink-0 translate-y-1 text-emerald-600" />}
-        <span>
-          {message}
-          {marker && (
-            <span className="text-navy-400" dir="ltr">
-              {" "}({formatCoord(marker[0])}، {formatCoord(marker[1])})
-            </span>
-          )}
-        </span>
-      </p>
     </div>
   );
 }

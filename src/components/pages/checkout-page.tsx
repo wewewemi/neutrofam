@@ -31,6 +31,7 @@ import {
 import { Breadcrumbs, EmptyState } from "@/components/shared/ui-bits";
 import { AddressFormCard } from "@/components/shared/address-form";
 import { navigate } from "@/lib/router";
+import { requireLogin } from "@/lib/auth-guard";
 import { cn } from "@/lib/utils";
 import type { OrderItemPayload, BuyerInfo, Address, UserProfile } from "@/lib/types";
 import { AnimatePresence, motion } from "framer-motion";
@@ -166,7 +167,9 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
     setErrors((e) => (e.selectedAddressId ? { ...e, selectedAddressId: undefined } : e));
   };
 
-  const openAddressModal = () => setAddressModalOpen(true);
+  const openAddressModal = () => {
+    if (requireLogin()) setAddressModalOpen(true);
+  };
   const closeAddressModal = () => setAddressModalOpen(false);
 
   /* the freshly stored address becomes the selected delivery address */
@@ -472,7 +475,7 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
 
           {/* Delivery address — selection only */}
           <section className="rounded-2xl border border-border bg-white card-shadow p-5 md:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <h2 className="font-extrabold text-navy-900 flex items-center gap-2">
                 <Truck className="size-4.5 text-brand-600" />
                 آدرس تحویل
@@ -485,10 +488,6 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
                 افزودن آدرس جدید
               </button>
             </div>
-            <p className="text-[12px] text-navy-400 mb-4">
-              در این مرحله فقط آدرس را انتخاب کنید؛ فرم افزودن آدرس جدید در همین صفحه و به‌صورت پنجره باز می‌شود
-            </p>
-
             {errors.selectedAddressId && (
               <p className="mb-4 text-[12px] font-bold text-rose-600" data-checkout-error>
                 {errors.selectedAddressId} — برای ادامه، یکی از آدرس‌ها را انتخاب کنید یا آدرس جدید اضافه کنید.
@@ -499,9 +498,6 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
               <div className="rounded-xl border border-dashed border-navy-200 bg-navy-50/50 px-4 py-8 text-center">
                 <MapPin className="size-8 text-navy-300 mx-auto" />
                 <p className="text-sm font-bold text-navy-700 mt-2.5">هنوز آدرسی ثبت نشده است</p>
-                <p className="text-[12px] text-navy-400 mt-1 leading-6">
-                  برای ارسال سفارش، با دکمه «افزودن آدرس جدید» در بالای همین بخش، آدرس تحویل خود را ثبت کنید.
-                </p>
               </div>
             ) : (
               <div className="grid sm:grid-cols-2 gap-3">
@@ -539,10 +535,6 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
                         {a.postalCode ? ` — کد پستی ${toFa(a.postalCode)}` : ""}
                       </p>
                       <p className="text-[13px] text-navy-700 leading-6 mt-1">{a.fullAddress}</p>
-                      <p className="text-[11px] text-navy-400 mt-2">
-                        {a.receiverName ? <>گیرنده: {a.receiverName} • </> : null}
-                        <span dir="ltr">{toFa(a.phone)}</span>
-                      </p>
                     </button>
                   );
                 })}
@@ -685,9 +677,9 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && applyCoupon()}
-                    placeholder="NEUTRO10"
+                    placeholder="کد تخفیف را وارد کنید"
                     className="min-w-0 w-full h-11 rounded-xl border border-input px-3 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40"
-                    dir="ltr"
+                    dir="auto"
                   />
                   <button
                     onClick={applyCoupon}
@@ -713,12 +705,6 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
                     کد فعلی برای مبلغ این سبد قابل اعمال نیست.
                   </p>
                 )}
-                <p className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-navy-500 mt-2 leading-5">
-                  <span>کدهای فعال:</span>
-                  <span><bdi>NEUTRO10</bdi> (۱۰٪)</span>
-                  <span><bdi>WELCOME</bdi> (۵۰۰ هزار)</span>
-                  <span><bdi>BULK15</bdi> (۱۵٪ عمده)</span>
-                </p>
               </div>
             )}
 
@@ -782,7 +768,7 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
               animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ y: 60, opacity: 0, scale: 0.98 }}
               transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="w-full sm:w-[min(560px,94vw)] bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92dvh] sm:max-h-[88dvh] flex flex-col"
+              className="w-full sm:w-[min(620px,94vw)] bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92dvh] sm:max-h-[88dvh] flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Drag handle — mobile bottom-sheet affordance */}
