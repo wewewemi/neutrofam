@@ -58,6 +58,7 @@ export function KgQtyInput({
   onUnitChange,
   error,
   size = "md",
+  className,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -66,6 +67,7 @@ export function KgQtyInput({
   onUnitChange?: (u: "kg" | "g") => void;
   error?: boolean;
   size?: "md" | "sm";
+  className?: string;
 }) {
   const max = unit === "g" ? Math.round(maxKg * GRAMS_PER_KG) : maxKg;
   const current = parseDecimalInput(value) ?? 0;
@@ -75,6 +77,7 @@ export function KgQtyInput({
     <div
       className={cn(
         "inline-flex items-stretch rounded-xl border overflow-hidden bg-white",
+        className,
         error ? "border-rose-400 ring-2 ring-rose-100" : "border-input focus-within:ring-2 focus-within:ring-brand-500/40"
       )}
       dir="ltr"
@@ -104,7 +107,7 @@ export function KgQtyInput({
         aria-invalid={error}
         aria-label="مقدار موردنظر"
         className={cn(
-          "text-center font-extrabold text-navy-900 tabular-nums outline-none bg-white",
+          "min-w-0 flex-1 text-center font-extrabold text-navy-900 tabular-nums outline-none bg-white",
           size === "sm" ? "w-20 text-sm py-1.5" : "w-28 text-base py-2"
         )}
       />

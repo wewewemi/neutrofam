@@ -533,7 +533,7 @@ function FormulationPreview({ items }: { items: FormulationView[] }) {
         <div>
           <p className="mb-2 text-sm font-bold">مقدار تولید</p>
           <div className="text-navy-900">
-            <KgQtyInput value={quantity} onChange={setQuantity} unit="kg" maxKg={maxKg} error={!!error} />
+            <KgQtyInput className="w-full md:w-auto" value={quantity} onChange={setQuantity} unit="kg" maxKg={maxKg} error={!!error} />
           </div>
           {error && <p className="mt-2 text-xs leading-6 text-rose-200" role="alert">{error}</p>}
         </div>
@@ -544,18 +544,35 @@ function FormulationPreview({ items }: { items: FormulationView[] }) {
           <span className="text-xs font-bold text-navy-500">{toFa(formula.ingredients.length)} ماده</span>
         </div>
         <ul className="divide-y divide-border">
-          {formula.ingredients.slice(0, 3).map((ingredient, index) => (
-            <li key={ingredient.productId} className="flex items-center gap-3 py-2.5">
-              <img src={ingredient.image} alt="" className="size-10 shrink-0 rounded-lg border border-border object-cover" loading="lazy" />
-              <span className="min-w-0 flex-1 text-[13px] font-bold leading-6 text-navy-800">
-                {ingredient.productName}
-                <IngredientPackages productId={ingredient.productId} />
-              </span>
-              <span className="shrink-0 text-xs font-extrabold text-brand-700">
-                {estimate && estimate.rows[index].kgPrice !== null ? formatWeightFa(estimate.rows[index].requiredKg) : "—"}
-              </span>
-            </li>
-          ))}
+          {formula.ingredients.slice(0, 3).map((ingredient, index) => {
+            const content = (
+              <>
+                <img src={ingredient.image} alt="" className="size-10 shrink-0 rounded-lg border border-border object-cover" loading="lazy" />
+                <span className="min-w-0 flex-1 text-[13px] font-bold leading-6 text-navy-800 group-hover:text-brand-700">
+                  {ingredient.productName}
+                  <IngredientPackages productId={ingredient.productId} />
+                </span>
+                <span className="shrink-0 text-xs font-extrabold text-brand-700">
+                  {estimate && estimate.rows[index].kgPrice !== null ? formatWeightFa(estimate.rows[index].requiredKg) : "—"}
+                </span>
+              </>
+            );
+
+            return (
+              <li key={ingredient.productId}>
+                {ingredient.slug ? (
+                  <Link
+                    href={`/product/${ingredient.slug}`}
+                    className="group flex items-center gap-3 rounded-lg py-2.5 hover:bg-brand-50 focus-visible:outline-2 focus-visible:outline-brand-700"
+                  >
+                    {content}
+                  </Link>
+                ) : (
+                  <div className="flex items-center gap-3 py-2.5">{content}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
         {formula.ingredients.length > 3 && (
           <p className="text-xs text-navy-500">و {toFa(formula.ingredients.length - 3)} ماده دیگر</p>
