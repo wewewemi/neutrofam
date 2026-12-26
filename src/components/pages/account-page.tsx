@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   LayoutDashboard,
   LogOut,
@@ -14,8 +14,9 @@ import {
 } from "lucide-react";
 import { useAuth, useHydrated, useWishlist } from "@/lib/stores";
 import { navigate, Link, useHashRoute, isActivePath } from "@/lib/router";
-import { formatDateTimeFa, formatNumberFa, orderStatusFlow, orderStatusLabels, toEn } from "@/lib/format";
+import { formatDateTimeFa, formatNumberFa, orderStatusLabels, toEn } from "@/lib/format";
 import { AddressSection } from "@/components/shared/address-section";
+import { OrdersTab, useCustomerOrders } from "@/components/pages/account-orders";
 import { ProductCard } from "@/components/shared/product-card";
 import { EmptyState } from "@/components/shared/ui-bits";
 import { cn } from "@/lib/utils";
@@ -29,35 +30,6 @@ const tabs = [
   { id: "settings", label: "تنظیمات", icon: Settings },
 ];
 
-interface OrderLike {
-  code: string;
-  total: number;
-  status: string;
-  createdAt: string;
-  items: { productName: string; packageLabel: string; qty: number }[];
-}
-
-/* Fetch customer orders by phone; null while loading */
-function useCustomerOrders(phone: string | undefined): OrderLike[] | null {
-  const [orders, setOrders] = useState<OrderLike[] | null>(null);
-  useEffect(() => {
-    if (!phone) return;
-    let cancelled = false;
-    fetch(`/api/orders?phone=${encodeURIComponent(phone)}`)
-      .then((r) => r.json())
-      .then((d) => {
-        if (!cancelled) setOrders(d.ok ? d.orders : []);
-      })
-      .catch(() => {
-        if (!cancelled) setOrders([]);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [phone]);
-  return orders;
-}
-
 export function AccountPage() {
   const route = useHashRoute();
   const active = route.path.replace("/account", "").replace(/^\//, "");
@@ -66,8 +38,9 @@ export function AccountPage() {
   const updateUser = useAuth((s) => s.updateUser);
   const wishlistIds = useWishlist((s) => s.ids);
 
-  const orders = useCustomerOrders(hydrated && user ? user.phone : undefined);
-  const loadingOrders = orders === null;
+  const requestedPage = Number(route.query.get("page"));
+  const page = active === "orders" && Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const history = useCustomerOrders(user?.phone, page);
 
   if (!hydrated || !user) {
     return <div className="max-w-7xl mx-auto px-4 py-8"><div className="skeleton-shimmer h-64 rounded-2xl" /></div>;
@@ -128,8 +101,8 @@ export function AccountPage() {
       </div>
 
       {/* Tab content */}
-      {(!active || active === "") && <OverviewTab orders={orders ?? []} />}
-      {active === "orders" && <OrdersTab orders={orders ?? []} loading={loadingOrders} />}
+      {(!active || active === "") && <OverviewTab history={history} />}
+      {active === "orders" && <OrdersTab history={history} page={page} />}
       {active === "addresses" && <AddressSection />}
       {active === "wishlist" && <WishlistTab products={wishlistProducts} />}
       {active === "settings" && (
@@ -145,9 +118,11 @@ export function AccountPage() {
 }
 
 /* ---------------- Overview ---------------- */
-function OverviewTab({ orders }: { orders: OrderLike[] }) {
+function OverviewTab({ history }: { history: ReturnType<typeof useCustomerOrders> }) {
+  const { result, error, retry } = history;
+  const orders = result?.orders ?? [];
   const stats = [
-    { label: "سفارش‌ها", value: orders.length, icon: ClipboardList, href: "/account/orders" },
+    { label: "سفارش‌ها", value: result?.totalCount, icon: ClipboardList, href: "/account/orders" },
     { label: "علاقه‌مندی‌ها", value: useWishlist.getState().ids.length, icon: Heart, href: "/account/wishlist" },
     { label: "آدرس‌های ذخیره", value: useAuth.getState().addresses.length, icon: MapPin, href: "/account/addresses" },
   ];
@@ -168,7 +143,7 @@ function OverviewTab({ orders }: { orders: OrderLike[] }) {
               <span className="font-bold text-navy-800 text-sm">{s.label}</span>
             </span>
             <span className="flex items-center gap-2">
-              <span className="text-xl font-extrabold text-navy-900">{formatNumberFa(s.value)}</span>
+              <span className="text-xl font-extrabold text-navy-900">{s.value === undefined ? "—" : formatNumberFa(s.value)}</span>
               <ArrowLeft className="size-4 text-navy-300 group-hover:text-brand-600 transition-colors" />
             </span>
           </Link>
@@ -183,7 +158,13 @@ function OverviewTab({ orders }: { orders: OrderLike[] }) {
             مشاهده همه ←
           </Link>
         </div>
-        {orders.length === 0 ? (
+        {error ? (
+          <button type="button" onClick={retry} className="text-sm font-bold text-brand-700">
+            دریافت سفارش‌ها ممکن نشد. تلاش مجدد
+          </button>
+        ) : !result ? (
+          <div className="skeleton-shimmer h-24 rounded-xl" role="status" aria-label="در حال دریافت سفارش‌ها" />
+        ) : orders.length === 0 ? (
           <EmptyState
             className="py-10"
             title="هنوز سفارشی ثبت نکرده‌اید"
@@ -200,84 +181,13 @@ function OverviewTab({ orders }: { orders: OrderLike[] }) {
                 </div>
                 <div className="text-left">
                   <p className="text-[13px] font-extrabold text-navy-900">{formatNumberFa(o.total)} تومان</p>
-                  <p className="text-[11px] font-bold text-brand-700 mt-0.5">{orderStatusLabels[o.status]}</p>
+                  <p className="text-[11px] font-bold text-brand-700 mt-0.5">{orderStatusLabels[o.status] ?? "وضعیت نامشخص"}</p>
                 </div>
               </li>
             ))}
           </ul>
         )}
       </div>
-    </div>
-  );
-}
-
-/* ---------------- Orders ---------------- */
-function OrdersTab({ orders, loading }: { orders: OrderLike[]; loading: boolean }) {
-  if (loading) return <div className="space-y-3">{[1, 2].map((i) => <div key={i} className="skeleton-shimmer h-24 rounded-2xl" />)}</div>;
-  if (orders.length === 0) {
-    return (
-      <EmptyState
-        title="سفارشی یافت نشد"
-        description="پس از ثبت اولین سفارش، اینجا لیست می‌شود."
-        icon={<PackageSearch className="size-9" />}
-        action={
-          <Link href="/products" className="h-11 px-6 rounded-xl bg-brand-600 text-white font-bold text-sm flex items-center gap-2">
-            رفتن به فروشگاه
-            <ArrowLeft className="size-4" />
-          </Link>
-        }
-      />
-    );
-  }
-  return (
-    <div className="space-y-4">
-      {orders.map((o) => {
-        const idx = orderStatusFlow.indexOf(o.status as (typeof orderStatusFlow)[number]);
-        return (
-          <div key={o.code} className="rounded-2xl border border-border bg-white card-shadow overflow-hidden">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-border bg-navy-50/50">
-              <div className="flex items-center gap-3">
-                <span className="size-9 rounded-lg bg-navy-900 text-brand-300 flex items-center justify-center">
-                  <PackageSearch className="size-4.5" />
-                </span>
-                <div>
-                  <p className="text-sm font-extrabold text-navy-900" dir="ltr">{o.code}</p>
-                  <p className="text-[11px] text-navy-400">{formatDateTimeFa(o.createdAt)}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="rounded-full bg-brand-50 border border-brand-200 text-brand-800 text-[12px] font-bold px-3 py-1.5">
-                  {orderStatusLabels[o.status]}
-                </span>
-                <span className="text-sm font-extrabold text-navy-900">{formatNumberFa(o.total)} تومان</span>
-              </div>
-            </div>
-            <ul className="px-5 py-3 space-y-1.5">
-              {o.items?.slice(0, 3).map((it, i) => (
-                <li key={i} className="text-[12.5px] text-navy-600">
-                  {it.productName} — {it.packageLabel} × {formatNumberFa(it.qty)}
-                </li>
-              ))}
-              {(o.items?.length ?? 0) > 3 && (
-                <li className="text-[12px] text-navy-400 font-bold">
-                  و {(o.items.length - 3).toLocaleString("fa-IR")} قلم دیگر…
-                </li>
-              )}
-            </ul>
-            <div className="px-5 py-3 border-t border-border flex items-center justify-between">
-              <div className="h-1.5 rounded-full bg-navy-100 flex-1 mr-4 max-w-[220px] overflow-hidden">
-                <div
-                  className="h-full bg-brand-600 rounded-full"
-                  style={{ width: `${Math.max(0, (idx / 3) * 100)}%` }}
-                />
-              </div>
-              <Link href="/track-order" className="text-[13px] font-bold text-brand-700 hover:text-brand-600">
-                پیگیری ←
-              </Link>
-            </div>
-          </div>
-        );
-      })}
     </div>
   );
 }

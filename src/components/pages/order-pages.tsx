@@ -33,13 +33,10 @@ export function OrderSuccessPage() {
   const code = route.query.get("code") ?? "";
   const [copied, setCopied] = useState(false);
   const [order, setOrder] = useState<OrderLike | null>(null);
-  const [loading, setLoading] = useState(Boolean(code));
+  const [loadedCode, setLoadedCode] = useState("");
 
   useEffect(() => {
-    if (!code) {
-      setLoading(false);
-      return;
-    }
+    if (!code) return;
     let cancelled = false;
     const load = async () => {
       try {
@@ -51,7 +48,7 @@ export function OrderSuccessPage() {
       } catch {
         /* keep empty state; code is still shown via fallback below */
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setLoadedCode(code);
       }
     };
     void load();
@@ -62,7 +59,7 @@ export function OrderSuccessPage() {
 
   const statusIndex = order ? orderStatusFlow.indexOf(order.status as (typeof orderStatusFlow)[number]) : 0;
 
-  if (loading) {
+  if (code && loadedCode !== code) {
     return <div className="max-w-3xl mx-auto px-4 py-10"><div className="skeleton-shimmer h-64 rounded-2xl" /></div>;
   }
 
@@ -90,7 +87,7 @@ export function OrderSuccessPage() {
 
         {/* Order code */}
         <div className="p-6 md:p-8">
-          {order ? (
+          {order && order.code === code ? (
             <>
               <div className="flex items-center justify-between rounded-2xl bg-navy-50 border border-border px-5 py-4">
                 <div>
@@ -224,8 +221,10 @@ export function OrderSuccessPage() {
 /* ------------------------------------------------------------------ */
 
 export function TrackOrderPage() {
+  const { query } = useHashRoute();
   const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
+  const [enteredCode, setCode] = useState<string | null>(null);
+  const code = enteredCode ?? query.get("code") ?? "";
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
   const [orders, setOrders] = useState<OrderLike[]>([]);

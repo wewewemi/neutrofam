@@ -260,23 +260,33 @@ export async function GET(req: NextRequest) {
       ...(code ? { code } : {}),
     };
 
-    const orders = await db.order.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      take: 20,
-    });
+    const page = Number(searchParams.get("page") ?? 1);
+    if (!Number.isSafeInteger(page) || page < 1 || page > 1000000) {
+      return NextResponse.json({ ok: false, error: "شماره صفحه نامعتبر است." }, { status: 400 });
+    }
+    const pageSize = 20;
+    const [orders, totalCount] = await Promise.all([
+      db.order.findMany({
+        where,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      searchParams.has("page") ? db.order.count({ where }) : undefined,
+    ]);
 
     const parsed = orders.map((o) => {
       let items: unknown = [];
       try {
-        items = JSON.parse(o.items);
+        const parsedItems = JSON.parse(o.items);
+        items = Array.isArray(parsedItems) ? parsedItems : [];
       } catch {
         items = [];
       }
       return { ...o, items };
     });
 
-    return NextResponse.json({ ok: true, orders: parsed });
+    return NextResponse.json({ ok: true, orders: parsed, totalCount, pageSize });
   } catch (err) {
     console.error("[orders:GET]", err);
     return NextResponse.json(
