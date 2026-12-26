@@ -3,16 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   User,
-  Mail,
   MapPin,
-  Building2,
   Truck,
   CreditCard,
   ShieldCheck,
   Check,
   Loader2,
   Landmark,
-  Pencil,
   Plus,
   Tag,
   X,
@@ -35,7 +32,7 @@ import { Breadcrumbs, EmptyState } from "@/components/shared/ui-bits";
 import { AddressFormCard } from "@/components/shared/address-form";
 import { navigate } from "@/lib/router";
 import { cn } from "@/lib/utils";
-import type { OrderItemPayload, BuyerInfo, Address } from "@/lib/types";
+import type { OrderItemPayload, BuyerInfo, Address, UserProfile } from "@/lib/types";
 import { AnimatePresence, motion } from "framer-motion";
 
 interface FormState {
@@ -51,6 +48,10 @@ interface FormState {
   selectedAddressId: string;
 }
 
+function isValidBuyerEmail(email?: string): boolean {
+  return !email || /^(?:(?=\S)(?!@).)+@(?:(?=\S)(?!@).)+\.(?:(?=\S)(?!@).)+$/.test(email);
+}
+
 /* id of an address passed back from the add-address page: #/checkout?select=… */
 function initialSelectedAddressId(): string {
   if (typeof window === "undefined") return "";
@@ -61,38 +62,33 @@ function initialSelectedAddressId(): string {
 
 export function CheckoutPage() {
   const hydrated = useHydrated();
+  const user = useAuth((s) => s.user);
 
   if (!hydrated) {
     return <div className="max-w-7xl mx-auto px-4 py-8"><div className="skeleton-shimmer h-64 rounded-2xl" /></div>;
   }
 
-  return <CheckoutForm />;
+  return <CheckoutForm key={user?.phone} user={user} />;
 }
 
-function CheckoutForm() {
+function CheckoutForm({ user }: { user: UserProfile | null }) {
   const lines = useCart((s) => s.lines);
   const couponCode = useCart((s) => s.couponCode);
   const setCoupon = useCart((s) => s.setCoupon);
   const clearCart = useCart((s) => s.clearCart);
-  const user = useAuth((s) => s.user);
   const addresses = useAuth((s) => s.addresses);
   const buyerInfoByPhone = useAuth((s) => s.buyerInfoByPhone);
   const saveBuyerInfo = useAuth((s) => s.saveBuyerInfo);
 
   const totals = useMemo(() => computeTotals(lines, couponCode), [lines, couponCode]);
 
-  /* Buyer info saved from a previous successful checkout (keyed by phone):
-     the customer is asked for it only the first time — later checkouts
-     show it as a read-only summary with an edit option. */
-  const savedBuyer: BuyerInfo | undefined = user?.phone
-    ? buyerInfoByPhone[user.phone]
-    : undefined;
-  const hasSavedBuyer = Boolean(savedBuyer);
-  const [editingBuyer, setEditingBuyer] = useState(false);
+  const accountPhone = user?.phone ? normalizePhone(user.phone) : "";
+  const savedBuyer = accountPhone ? buyerInfoByPhone[accountPhone] : undefined;
+  const hasSavedBuyer = Boolean(savedBuyer?.name?.trim() && isValidBuyerEmail(savedBuyer.email));
 
   const [form, setForm] = useState<FormState>(() => ({
     name: savedBuyer?.name ?? user?.name ?? "",
-    phone: savedBuyer?.phone ?? user?.phone ?? "",
+    phone: accountPhone,
     email: savedBuyer?.email ?? user?.email ?? "",
     companyName: savedBuyer?.companyName ?? user?.companyName ?? "",
     shippingMethod: shippingMethods[0]?.id ?? "tipax",
@@ -179,21 +175,6 @@ function CheckoutForm() {
     closeAddressModal();
   };
 
-  /* discard in-progress edits and restore the saved buyer info */
-  const cancelBuyerEdit = () => {
-    if (savedBuyer) {
-      setForm((f) => ({
-        ...f,
-        name: savedBuyer.name,
-        phone: savedBuyer.phone,
-        email: savedBuyer.email ?? "",
-        companyName: savedBuyer.companyName ?? "",
-      }));
-    }
-    setErrors({});
-    setEditingBuyer(false);
-  };
-
   const applyCoupon = () => {
     const code = toEn(couponInput).trim().toUpperCase();
     if (!code) return;
@@ -216,10 +197,7 @@ function CheckoutForm() {
   const validate = (): boolean => {
     const errs: Partial<Record<keyof FormState, string>> = {};
     if (!form.name.trim()) errs.name = "نام و نام خانوادگی الزامی است";
-    /* email pattern spelled with lookaheads: any run of non-space,
-       non-@ characters around @ and a dot (equivalent to a caret-class
-       of non-space non-@, which some tooling strips in transit) */
-    if (form.email && !/^(?:(?=\S)(?!@).)+@(?:(?=\S)(?!@).)+\.(?:(?=\S)(?!@).)+$/.test(form.email)) errs.email = "ایمیل معتبر نیست";
+    if (!isValidBuyerEmail(form.email)) errs.email = "ایمیل معتبر نیست";
     if (!selectedAddress) errs.selectedAddressId = "آدرس تحویل انتخاب نشده است";
     if (!form.shippingMethod) errs.shippingMethod = "روش ارسال را انتخاب کنید";
     if (!form.paymentMethod) errs.paymentMethod = "روش پرداخت را انتخاب کنید";
@@ -323,9 +301,6 @@ function CheckoutForm() {
     if (submitting) return;
     setSubmitError("");
     if (!validate()) {
-      /* if validation failed while the saved summary was collapsed, open
-         the form so the errors are visible */
-      if (hasSavedBuyer) setEditingBuyer(true);
       requestAnimationFrame(() => {
         document.querySelector("[data-checkout-error]")?.scrollIntoView({ behavior: "smooth", block: "center" });
       });
@@ -441,109 +416,59 @@ function CheckoutForm() {
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
         <div className="space-y-5">
-          {/* Customer info */}
-          <section className="rounded-2xl border border-border bg-white card-shadow p-5 md:p-6">
-            <h2 className="font-extrabold text-navy-900 mb-1 flex items-center gap-2">
-              <User className="size-4.5 text-brand-600" />
-              اطلاعات خریدار
-            </h2>
-            <p className="text-[12px] text-navy-400 mb-4">
-              {savedBuyer && !editingBuyer
-                ? "از سفارش قبلی شما ذخیره شده و برای این سفارش استفاده می‌شود"
-                : "اطلاعات تماس برای هماهنگی ارسال سفارش"}
-            </p>
-
-            {savedBuyer && editingBuyer && (
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5">
-                <p className="text-[12px] font-bold leading-6 text-amber-800">
-                  در حال ویرایش اطلاعات ذخیره‌شده؛ پس از ثبت سفارش، اطلاعات جدید ذخیره می‌شود.
-                </p>
-                <button
-                  onClick={cancelBuyerEdit}
-                  className="shrink-0 text-[12px] font-bold text-navy-500 underline underline-offset-4 transition-colors hover:text-navy-800"
-                >
-                  انصراف
-                </button>
-              </div>
-            )}
-
-            {savedBuyer && !editingBuyer ? (
-              /* returning customer — saved contact info, nothing to fill in */
-              <div className="rounded-xl border border-brand-200 bg-brand-50/50 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0 space-y-1.5">
-                    <p className="text-sm font-bold text-navy-900">{savedBuyer.name}</p>
-                    {savedBuyer.email && (
-                      <p className="flex items-center gap-1.5 text-[13px] text-navy-600" dir="ltr">
-                        <Mail className="size-3.5 shrink-0 text-navy-300" />
-                        {savedBuyer.email}
-                      </p>
-                    )}
-                    {savedBuyer.companyName && (
-                      <p className="flex items-center gap-1.5 text-[13px] text-navy-600">
-                        <Building2 className="size-3.5 shrink-0 text-navy-300" />
-                        {savedBuyer.companyName}
-                      </p>
-                    )}
-                  </div>
-                  <button
-                    onClick={() => setEditingBuyer(true)}
-                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-white px-3.5 text-[12px] font-bold text-navy-600 transition-colors hover:border-brand-400 hover:text-brand-700"
-                  >
-                    <Pencil className="size-3.5" />
-                    ویرایش
-                  </button>
+          {!hasSavedBuyer && (
+            <section className="rounded-2xl border border-border bg-white card-shadow p-5 md:p-6">
+              <h2 className="font-extrabold text-navy-900 mb-1 flex items-center gap-2">
+                <User className="size-4.5 text-brand-600" />
+                اطلاعات خریدار
+              </h2>
+              <p className="text-[12px] text-navy-400 mb-4">
+                اطلاعات تماس برای هماهنگی ارسال سفارش
+              </p>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-bold text-navy-600 mb-1.5 block">
+                    نام و نام خانوادگی <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    value={form.name}
+                    onChange={(e) => set("name", e.target.value)}
+                    className={inputCls("name")}
+                    placeholder="مثال: علی محمدی"
+                  />
+                  {errors.name && (
+                    <p className="text-[11px] text-rose-600 mt-1" data-checkout-error>
+                      {errors.name}
+                    </p>
+                  )}
                 </div>
-                <p className="mt-3 flex items-center gap-1.5 text-[11px] text-navy-400">
-                  <ShieldCheck className="size-3.5 shrink-0 text-brand-600" />
-                  این اطلاعات فقط بار اول از شما پرسیده شده و برای سفارش‌های بعدی ذخیره می‌شود.
-                </p>
+                <div>
+                  <label className="text-xs font-bold text-navy-600 mb-1.5 block">ایمیل (اختیاری)</label>
+                  <input
+                    value={form.email}
+                    onChange={(e) => set("email", e.target.value)}
+                    dir="ltr"
+                    className={cn(inputCls("email"), "text-left")}
+                    placeholder="you@company.com"
+                  />
+                  {errors.email && (
+                    <p className="text-[11px] text-rose-600 mt-1" data-checkout-error>
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-navy-600 mb-1.5 block">نام شرکت / کارخانه (اختیاری)</label>
+                  <input
+                    value={form.companyName}
+                    onChange={(e) => set("companyName", e.target.value)}
+                    className={inputCls("companyName")}
+                    placeholder="مثال: پاکشان شیمی"
+                  />
+                </div>
               </div>
-            ) : (
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div>
-                <label className="text-xs font-bold text-navy-600 mb-1.5 block">
-                  نام و نام خانوادگی <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  value={form.name}
-                  onChange={(e) => set("name", e.target.value)}
-                  className={inputCls("name")}
-                  placeholder="مثال: علی محمدی"
-                />
-                {errors.name && (
-                  <p className="text-[11px] text-rose-600 mt-1" data-checkout-error>
-                    {errors.name}
-                  </p>
-                )}
-              </div>
-              <div>
-                <label className="text-xs font-bold text-navy-600 mb-1.5 block">ایمیل (اختیاری)</label>
-                <input
-                  value={form.email}
-                  onChange={(e) => set("email", e.target.value)}
-                  dir="ltr"
-                  className={cn(inputCls("email"), "text-left")}
-                  placeholder="you@company.com"
-                />
-                {errors.email && (
-                  <p className="text-[11px] text-rose-600 mt-1" data-checkout-error>
-                    {errors.email}
-                  </p>
-                )}
-              </div>
-              <div>
-                <label className="text-xs font-bold text-navy-600 mb-1.5 block">نام شرکت / کارخانه (اختیاری)</label>
-                <input
-                  value={form.companyName}
-                  onChange={(e) => set("companyName", e.target.value)}
-                  className={inputCls("companyName")}
-                  placeholder="مثال: پاکشان شیمی"
-                />
-              </div>
-            </div>
-            )}
-          </section>
+            </section>
+          )}
 
           {/* Delivery address — selection only */}
           <section className="rounded-2xl border border-border bg-white card-shadow p-5 md:p-6">
