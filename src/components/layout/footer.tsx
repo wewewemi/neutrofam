@@ -25,7 +25,6 @@ const TRUST_ITEMS = [
 
 const QUICK_LINKS = [
   { href: "/products", label: "فروشگاه" },
-  { href: "/products?offer=1", label: "پیشنهادهای ویژه" },
   { href: "/formulations", label: "فرمولاسازی" },
   { href: "/contact", label: "تماس با ما" },
   { href: "/track-order", label: "پیگیری سفارش" },

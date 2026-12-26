@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Search,
   ShoppingBag,
@@ -151,23 +151,74 @@ function HeaderSearch() {
 /* Mega menu                                                           */
 /* ------------------------------------------------------------------ */
 
+function getMenuProducts(categoryId: string | null) {
+  if (!categoryId) return products.filter((p) => p.isFeatured).slice(0, 3);
+
+  return products
+    .filter((product) => product.categoryId === categoryId)
+    .sort((a, b) =>
+      Number(Boolean(b.isFeatured)) - Number(Boolean(a.isFeatured)) ||
+      Number(Boolean(b.isBestseller)) - Number(Boolean(a.isBestseller))
+    )
+    .slice(0, 3);
+}
+
 function MegaMenu() {
   const [open, setOpen] = useState(false);
-  const featured = products.filter((p) => p.isFeatured).slice(0, 3);
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const featured = getMenuProducts(activeCategory);
+
+  function closeMenu() {
+    setOpen(false);
+    setActiveCategory(null);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+
+    function onOutsidePress(event: PointerEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) closeMenu();
+    }
+
+    document.addEventListener("pointerdown", onOutsidePress);
+    return () => document.removeEventListener("pointerdown", onOutsidePress);
+  }, [open]);
 
   return (
     <div
+      ref={menuRef}
       className="relative h-full"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setOpen(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse" && !event.currentTarget.querySelector(":focus-visible")) {
+          closeMenu();
+        }
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) closeMenu();
+      }}
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          event.preventDefault();
+          triggerRef.current?.focus();
+          closeMenu();
+        }
+      }}
     >
       <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => setOpen(true)}
         className={cn(
           "h-full flex items-center gap-1 px-3 py-2.5 rounded-lg text-sm font-bold transition-colors",
           open ? "text-brand-700 bg-brand-50" : "text-navy-700 hover:text-brand-700 hover:bg-navy-50"
         )}
         aria-expanded={open}
-        aria-haspopup="true"
+        aria-controls="products-menu"
       >
         <LayoutGrid className="size-4" />
         محصولات
@@ -175,28 +226,34 @@ function MegaMenu() {
       </button>
 
       {open && (
-        <div className="absolute top-full right-0 w-[min(920px,92vw)] pt-2 z-50">
+        <div id="products-menu" className="absolute top-full right-0 w-[min(920px,92vw)] pt-2 z-50">
           <div className="rounded-2xl bg-white border border-border shadow-2xl overflow-hidden">
             <div className="grid grid-cols-12">
               {/* Categories */}
               <div className="col-span-8 p-6">
                 <div className="grid grid-cols-2 gap-x-6 gap-y-1">
                   {categories.map((cat) => (
-                    <Link
+                    <div
                       key={cat.id}
-                      href={`/products?category=${cat.id}`}
-                      className="flex items-center gap-3 rounded-xl p-2.5 hover:bg-navy-50 transition-colors group"
+                      onMouseEnter={() => setActiveCategory(cat.id)}
+                      onFocus={() => setActiveCategory(cat.id)}
                     >
-                      <span className="size-9 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center group-hover:bg-brand-600 group-hover:text-white transition-colors shrink-0">
-                        <CategoryIcon name={cat.icon} className="size-4.5" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-sm font-bold text-navy-900 group-hover:text-brand-700">
-                          {cat.name}
+                      <Link
+                        onClick={closeMenu}
+                        href={`/products?category=${cat.id}`}
+                        className="flex items-center gap-3 rounded-xl p-2.5 hover:bg-navy-50 transition-colors group"
+                      >
+                        <span className="size-9 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center group-hover:bg-brand-600 group-hover:text-white transition-colors shrink-0">
+                          <CategoryIcon name={cat.icon} className="size-4.5" />
                         </span>
-                        <span className="block text-[11px] text-navy-400 truncate">{cat.description}</span>
-                      </span>
-                    </Link>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-bold text-navy-900 group-hover:text-brand-700">
+                            {cat.name}
+                          </span>
+                          <span className="block text-[11px] text-navy-400 truncate">{cat.description}</span>
+                        </span>
+                      </Link>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -204,9 +261,12 @@ function MegaMenu() {
               {/* Side column */}
               <div className="col-span-4 bg-navy-50/70 p-6 border-s border-border">
                 <p className="text-xs font-bold text-navy-400 mb-3">محصولات منتخب</p>
-                <div className="space-y-2.5">
+                <div className="min-h-[179px] space-y-2.5">
+                  {featured.length === 0 && (
+                    <p className="text-xs text-navy-600">در این دسته هنوز محصولی ثبت نشده است.</p>
+                  )}
                   {featured.map((p) => (
-                    <Link key={p.id} href={`/product/${p.slug}`} className="flex items-center gap-3 group">
+                    <Link key={p.id} onClick={closeMenu} href={`/product/${p.slug}`} className="flex items-center gap-3 group">
                       <img src={p.image} alt="" className="size-12 rounded-lg object-cover border border-border" />
                       <span className="min-w-0">
                         <span className="block text-[13px] font-bold text-navy-900 line-clamp-1 group-hover:text-brand-700">
@@ -225,6 +285,7 @@ function MegaMenu() {
                     {brands.slice(0, 6).map((b) => (
                       <Link
                         key={b.id}
+                        onClick={closeMenu}
                         href={`/products?brand=${b.id}`}
                         className="text-[11px] font-bold text-navy-600 bg-white border border-border rounded-full px-2.5 py-1 hover:border-brand-400 hover:text-brand-700 transition-colors"
                       >
@@ -241,6 +302,7 @@ function MegaMenu() {
               </span>
               <Link
                 href="/products"
+                onClick={closeMenu}
                 className="text-xs font-bold text-brand-300 hover:text-brand-200 transition-colors"
               >
                 مشاهده همه محصولات ←
