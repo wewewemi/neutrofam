@@ -1,18 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   User,
-  MapPin,
   Truck,
   CreditCard,
   ShieldCheck,
-  Check,
   Loader2,
   Landmark,
-  Plus,
   Tag,
-  X,
 } from "lucide-react";
 import { useCart, useAuth, useHydrated } from "@/lib/stores";
 import { getProductById, getPackage } from "@/lib/data/products";
@@ -25,13 +21,11 @@ import {
   isValidIranPhone,
   normalizePhone,
   toEn,
-  toFa,
   generateOrderCode,
 } from "@/lib/format";
 import { Breadcrumbs, EmptyState } from "@/components/shared/ui-bits";
-import { AddressFormCard } from "@/components/shared/address-form";
+import { AddressSection } from "@/components/shared/address-section";
 import { navigate } from "@/lib/router";
-import { requireLogin } from "@/lib/auth-guard";
 import { cn } from "@/lib/utils";
 import type { OrderItemPayload, BuyerInfo, Address, UserProfile } from "@/lib/types";
 import { AnimatePresence, motion } from "framer-motion";
@@ -102,30 +96,10 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
   const [gatewayOpen, setGatewayOpen] = useState(false);
   const [gatewayPhase, setGatewayPhase] = useState<"paying" | "confirming">("paying");
 
-  /* Add-address runs as an in-page modal instead of the /address/new
-     page, so the checkout state (selected card, coupon, gateway) is kept */
-  const [addressModalOpen, setAddressModalOpen] = useState(false);
-
   /* Coupon (moved here from the cart page) */
   const [couponInput, setCouponInput] = useState("");
   const [applying, setApplying] = useState(false);
   const [couponMsg, setCouponMsg] = useState<{ type: "error" | "success"; text: string } | null>(null);
-
-  /* Escape closes the add-address modal; background scroll is locked
-     while it is open (same behavior as the login modal) */
-  useEffect(() => {
-    if (!addressModalOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setAddressModalOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [addressModalOpen]);
 
   /* Delivery address is only SELECTED at this step — never typed in.
      Falls back to the default (or first) saved address so a returning
@@ -165,17 +139,6 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
   const pickAddress = (id: string) => {
     setForm((f) => ({ ...f, selectedAddressId: id }));
     setErrors((e) => (e.selectedAddressId ? { ...e, selectedAddressId: undefined } : e));
-  };
-
-  const openAddressModal = () => {
-    if (requireLogin()) setAddressModalOpen(true);
-  };
-  const closeAddressModal = () => setAddressModalOpen(false);
-
-  /* the freshly stored address becomes the selected delivery address */
-  const handleAddressSaved = (address: Address) => {
-    pickAddress(address.id);
-    closeAddressModal();
   };
 
   const applyCoupon = () => {
@@ -473,74 +436,13 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
             </section>
           )}
 
-          {/* Delivery address — selection only */}
-          <section className="rounded-2xl border border-border bg-white card-shadow p-5 md:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <h2 className="font-extrabold text-navy-900 flex items-center gap-2">
-                <Truck className="size-4.5 text-brand-600" />
-                آدرس تحویل
-              </h2>
-              <button
-                onClick={openAddressModal}
-                className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-brand-200 bg-brand-50 px-3.5 text-[12px] font-bold text-brand-800 transition-colors hover:bg-brand-100"
-              >
-                <Plus className="size-3.5" />
-                افزودن آدرس جدید
-              </button>
-            </div>
-            {errors.selectedAddressId && (
-              <p className="mb-4 text-[12px] font-bold text-rose-600" data-checkout-error>
-                {errors.selectedAddressId} — برای ادامه، یکی از آدرس‌ها را انتخاب کنید یا آدرس جدید اضافه کنید.
-              </p>
-            )}
-
-            {addresses.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-navy-200 bg-navy-50/50 px-4 py-8 text-center">
-                <MapPin className="size-8 text-navy-300 mx-auto" />
-                <p className="text-sm font-bold text-navy-700 mt-2.5">هنوز آدرسی ثبت نشده است</p>
-              </div>
-            ) : (
-              <div className="grid sm:grid-cols-2 gap-3">
-                {addresses.map((a) => {
-                  const active = selectedAddress?.id === a.id;
-                  return (
-                    <button
-                      key={a.id}
-                      onClick={() => pickAddress(a.id)}
-                      aria-pressed={active}
-                      className={cn(
-                        "text-start rounded-xl border p-4 transition-all",
-                        active
-                          ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600"
-                          : "border-border hover:border-brand-400"
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="flex flex-wrap items-center gap-1.5 font-bold text-navy-900 text-sm">
-                          {a.title}
-                          {a.isDefault && (
-                            <span className="rounded-full bg-brand-100 text-brand-800 text-[10px] font-bold px-2 py-0.5">
-                              پیش‌فرض
-                            </span>
-                          )}
-                        </p>
-                        {active && (
-                          <span className="size-5 rounded-full bg-brand-600 text-white flex items-center justify-center shrink-0">
-                            <Check className="size-3" />
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[12px] text-navy-500 leading-6 mt-1.5">
-                        {a.province}، {a.city}
-                        {a.postalCode ? ` — کد پستی ${toFa(a.postalCode)}` : ""}
-                      </p>
-                      <p className="text-[13px] text-navy-700 leading-6 mt-1">{a.fullAddress}</p>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </section>
+          <AddressSection
+            selection={{
+              selectedId: selectedAddress?.id,
+              onSelect: pickAddress,
+              error: errors.selectedAddressId,
+            }}
+          />
 
           {/* Shipping method */}
           <section className="rounded-2xl border border-border bg-white card-shadow p-5 md:p-6">
@@ -748,61 +650,6 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
           </div>
         </aside>
       </div>
-
-      {/* Add-address modal — the /address/new page replaced by an
-          in-page dialog (mobile: bottom sheet, desktop: centered card) */}
-      <AnimatePresence>
-        {addressModalOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80] bg-navy-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-6"
-            onClick={closeAddressModal}
-            role="dialog"
-            aria-modal="true"
-            aria-label="افزودن آدرس جدید"
-          >
-            <motion.div
-              initial={{ y: 60, opacity: 0, scale: 0.98 }}
-              animate={{ y: 0, opacity: 1, scale: 1 }}
-              exit={{ y: 60, opacity: 0, scale: 0.98 }}
-              transition={{ type: "spring", damping: 28, stiffness: 320 }}
-              className="w-full sm:w-[min(620px,94vw)] bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92dvh] sm:max-h-[88dvh] flex flex-col"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Drag handle — mobile bottom-sheet affordance */}
-              <div className="flex justify-center bg-white pt-2.5 sm:hidden" aria-hidden>
-                <span className="h-1.5 w-10 rounded-full bg-navy-200" />
-              </div>
-
-              {/* Header */}
-              <div className="flex items-center justify-between px-5 py-3.5 border-b border-border bg-navy-50/60">
-                <p className="flex items-center gap-2 text-sm font-bold text-navy-800">
-                  <MapPin className="size-4 text-brand-600" />
-                  افزودن آدرس جدید
-                </p>
-                <button
-                  onClick={closeAddressModal}
-                  className="size-9 rounded-full bg-white border border-border text-navy-500 hover:text-navy-900 flex items-center justify-center"
-                  aria-label="بستن"
-                >
-                  <X className="size-4.5" />
-                </button>
-              </div>
-
-              {/* Body — the shared card (no receiver-name field); after
-                  saving, the new address is selected right away */}
-              <div className="overflow-y-auto nice-scrollbar px-5 py-5 sm:px-6 sm:py-6">
-                <AddressFormCard
-                  onSaved={handleAddressSaved}
-                  onCancel={closeAddressModal}
-                />
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Mock payment gateway modal */}
       <AnimatePresence>

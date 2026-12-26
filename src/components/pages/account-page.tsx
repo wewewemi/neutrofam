@@ -8,22 +8,18 @@ import {
   MapPin,
   Heart,
   Settings,
-  Plus,
-  Trash2,
-  Check,
   Package,
   ArrowLeft,
   ClipboardList,
 } from "lucide-react";
 import { useAuth, useHydrated, useWishlist } from "@/lib/stores";
 import { navigate, Link, useHashRoute, isActivePath } from "@/lib/router";
-import { formatDateTimeFa, formatNumberFa, orderStatusFlow, orderStatusLabels, normalizePhone, isValidIranPhone, isValidPostalCode, toEn } from "@/lib/format";
-import { provinces } from "@/lib/data/reference";
+import { formatDateTimeFa, formatNumberFa, orderStatusFlow, orderStatusLabels, toEn } from "@/lib/format";
+import { AddressSection } from "@/components/shared/address-section";
 import { ProductCard } from "@/components/shared/product-card";
 import { EmptyState } from "@/components/shared/ui-bits";
 import { cn } from "@/lib/utils";
 import { getProductById } from "@/lib/data/products";
-import type { Address } from "@/lib/types";
 
 const tabs = [
   { id: "", label: "پیشخوان", icon: LayoutDashboard },
@@ -67,10 +63,6 @@ export function AccountPage() {
   const active = route.path.replace("/account", "").replace(/^\//, "");
   const hydrated = useHydrated();
   const user = useAuth((s) => (hydrated ? s.user : null));
-  const addresses = useAuth((s) => s.addresses);
-  const addAddress = useAuth((s) => s.addAddress);
-  const removeAddress = useAuth((s) => s.removeAddress);
-  const setDefaultAddress = useAuth((s) => s.setDefaultAddress);
   const updateUser = useAuth((s) => s.updateUser);
   const wishlistIds = useWishlist((s) => s.ids);
 
@@ -138,18 +130,7 @@ export function AccountPage() {
       {/* Tab content */}
       {(!active || active === "") && <OverviewTab orders={orders ?? []} />}
       {active === "orders" && <OrdersTab orders={orders ?? []} loading={loadingOrders} />}
-      {active === "addresses" && (
-        <AddressesTab
-          addresses={addresses}
-          onAdd={(a) => {
-            addAddress(a);
-          }}
-          onRemove={(id) => {
-            removeAddress(id);
-          }}
-          onSetDefault={(id) => setDefaultAddress(id)}
-        />
-      )}
+      {active === "addresses" && <AddressSection />}
       {active === "wishlist" && <WishlistTab products={wishlistProducts} />}
       {active === "settings" && (
         <SettingsTab
@@ -297,191 +278,6 @@ function OrdersTab({ orders, loading }: { orders: OrderLike[]; loading: boolean 
           </div>
         );
       })}
-    </div>
-  );
-}
-
-/* ---------------- Addresses ---------------- */
-function AddressesTab({
-  addresses,
-  onAdd,
-  onRemove,
-  onSetDefault,
-}: {
-  addresses: Address[];
-  onAdd: (a: Address) => void;
-  onRemove: (id: string) => void;
-  onSetDefault: (id: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({
-    title: "",
-    receiverName: "",
-    phone: "",
-    province: "",
-    city: "",
-    postalCode: "",
-    fullAddress: "",
-  });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const submit = () => {
-    const errs: Record<string, string> = {};
-    if (!form.title.trim()) errs.title = "عنوان آدرس الزامی است";
-    if (!form.receiverName.trim()) errs.receiverName = "نام گیرنده الزامی است";
-    if (!isValidIranPhone(form.phone)) errs.phone = "شماره موبایل معتبر نیست";
-    if (!form.province) errs.province = "استان الزامی است";
-    if (!form.city.trim()) errs.city = "شهر الزامی است";
-    if (!form.fullAddress.trim()) errs.fullAddress = "آدرس کامل الزامی است";
-    if (form.postalCode && !isValidPostalCode(form.postalCode)) errs.postalCode = "کد پستی باید ۱۰ رقم باشد";
-    setErrors(errs);
-    if (Object.keys(errs).length) return;
-    onAdd({
-      id: `addr-${Date.now()}`,
-      ...form,
-      postalCode: form.postalCode ? toEn(form.postalCode) : "",
-      phone: normalizePhone(form.phone),
-      isDefault: addresses.length === 0,
-    });
-    setForm({ title: "", receiverName: "", phone: "", province: "", city: "", postalCode: "", fullAddress: "" });
-    setOpen(false);
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="font-extrabold text-navy-900">آدرس‌های ذخیره‌شده</h2>
-        <button
-          onClick={() => setOpen((v) => !v)}
-          className="h-11 px-4 rounded-xl bg-navy-900 text-white text-sm font-bold flex items-center gap-2 hover:bg-navy-800 transition-colors"
-        >
-          {open ? "انصراف" : <><Plus className="size-4" /> افزودن آدرس</>}
-        </button>
-      </div>
-
-      {open && (
-        <div className="rounded-2xl border border-brand-300 bg-brand-50/40 p-5 grid sm:grid-cols-2 gap-4">
-          <div>
-            <label className="text-xs font-bold text-navy-600 mb-1.5 block">عنوان آدرس *</label>
-            <input
-              value={form.title}
-              onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-              className={cn("w-full h-11 rounded-xl border px-3.5 text-sm bg-white", errors.title ? "border-rose-400" : "border-input")}
-              placeholder="مثال: انبار کارخانه"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-bold text-navy-600 mb-1.5 block">نام گیرنده *</label>
-            <input
-              value={form.receiverName}
-              onChange={(e) => setForm((f) => ({ ...f, receiverName: e.target.value }))}
-              className={cn("w-full h-11 rounded-xl border px-3.5 text-sm bg-white", errors.receiverName ? "border-rose-400" : "border-input")}
-            />
-          </div>
-          <div>
-            <label className="text-xs font-bold text-navy-600 mb-1.5 block">موبایل *</label>
-            <input
-              value={form.phone}
-              onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-              dir="ltr"
-              className={cn("w-full h-11 rounded-xl border px-3.5 text-sm text-left bg-white", errors.phone ? "border-rose-400" : "border-input")}
-              placeholder="09xxxxxxxxx"
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-bold text-navy-600 mb-1.5 block">استان *</label>
-              <select
-                value={form.province}
-                onChange={(e) => setForm((f) => ({ ...f, province: e.target.value }))}
-                className={cn("w-full h-11 rounded-xl border px-2 text-sm bg-white cursor-pointer", errors.province ? "border-rose-400" : "border-input")}
-              >
-                <option value="">انتخاب…</option>
-                {provinces.map((p) => <option key={p} value={p}>{p}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="text-xs font-bold text-navy-600 mb-1.5 block">شهر *</label>
-              <input
-                value={form.city}
-                onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
-                className={cn("w-full h-11 rounded-xl border px-3.5 text-sm bg-white", errors.city ? "border-rose-400" : "border-input")}
-              />
-            </div>
-          </div>
-          <div>
-            <label className="text-xs font-bold text-navy-600 mb-1.5 block">کد پستی</label>
-            <input
-              value={form.postalCode}
-              onChange={(e) => setForm((f) => ({ ...f, postalCode: e.target.value }))}
-              dir="ltr"
-              className={cn("w-full h-11 rounded-xl border px-3.5 text-sm text-left bg-white", errors.postalCode ? "border-rose-400" : "border-input")}
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <label className="text-xs font-bold text-navy-600 mb-1.5 block">آدرس کامل *</label>
-            <textarea
-              value={form.fullAddress}
-              onChange={(e) => setForm((f) => ({ ...f, fullAddress: e.target.value }))}
-              rows={2}
-              className={cn("w-full rounded-xl border px-3.5 py-2.5 text-sm bg-white resize-none", errors.fullAddress ? "border-rose-400" : "border-input")}
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <button
-              onClick={submit}
-              className="h-11 px-6 rounded-xl bg-brand-600 text-white text-sm font-bold flex items-center gap-2 hover:bg-brand-700 transition-colors"
-            >
-              <Check className="size-4" />
-              ذخیره آدرس
-            </button>
-          </div>
-        </div>
-      )}
-
-      {addresses.length === 0 && !open ? (
-        <EmptyState title="آدرسی ذخیره نشده" description="برای ارسال سریع‌تر سفارش‌ها، آدرس‌های پرکاربرد را ذخیره کنید." icon={<MapPin className="size-8" />} />
-      ) : (
-        <div className="grid sm:grid-cols-2 gap-4">
-          {addresses.map((a) => (
-            <div key={a.id} className={cn("rounded-2xl border bg-white card-shadow p-5", a.isDefault ? "border-brand-500" : "border-border")}>
-              <div className="flex items-center justify-between mb-3">
-                <p className="font-bold text-navy-900 text-sm">{a.title}</p>
-                <div className="flex items-center gap-1">
-                  {!a.isDefault && (
-                    <button
-                      onClick={() => onSetDefault(a.id)}
-                      className="text-[11px] font-bold text-brand-700 hover:underline"
-                    >
-                      پیش‌فرض
-                    </button>
-                  )}
-                  {a.isDefault && (
-                    <span className="rounded-full bg-brand-50 border border-brand-200 text-brand-800 text-[10px] font-bold px-2 py-0.5">
-                      پیش‌فرض
-                    </span>
-                  )}
-                  <button
-                    onClick={() => onRemove(a.id)}
-                    className="size-8 rounded-lg text-navy-300 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center"
-                    aria-label="حذف آدرس"
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </div>
-              </div>
-              <p className="text-[13px] text-navy-600 leading-7">
-                {a.province}، {a.city}، {a.fullAddress}
-              </p>
-              <div className="flex items-center gap-4 mt-3 text-[12px] text-navy-400">
-                <span>گیرنده: {a.receiverName}</span>
-                <span dir="ltr">{a.phone}</span>
-              </div>
-              {a.postalCode && <p className="text-[12px] text-navy-400 mt-1" dir="ltr">کد پستی: {a.postalCode}</p>}
-            </div>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
