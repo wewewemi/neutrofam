@@ -78,13 +78,14 @@ export default function Page() {
   const route = useHashRoute();
   const { path, query } = route;
   const hydrated = useHydrated();
-  const user = useAuth((state) => state.user);
   const openAuthModal = useUI((state) => state.openAuthModal);
   const isAccount = path === "/account" || path.startsWith("/account/");
   const isLoginLink = path === "/login" || path === "/register";
 
   useEffect(() => {
-    if (!hydrated || (!isLoginLink && (!isAccount || user))) return;
+    if (!hydrated || (!isLoginLink && !isAccount)) return;
+    const user = useAuth.getState().user;
+    if (isAccount && user) return;
 
     const redirect = isLoginLink ? query.get("redirect") : path;
     const target = redirect && redirect.startsWith("/") && !redirect.startsWith("//")
@@ -94,7 +95,7 @@ export default function Page() {
 
     navigate(user ? target : "/", { replace: true });
     if (!user) openAuthModal(target);
-  }, [hydrated, isAccount, isLoginLink, path, query, user, openAuthModal]);
+  }, [hydrated, isAccount, isLoginLink, path, query, openAuthModal]);
 
   useEffect(() => {
     const found = routeTitles.find(([p]) => path === p || path.startsWith(`${p}/`));
