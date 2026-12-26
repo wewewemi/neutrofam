@@ -226,12 +226,12 @@ function MegaMenu() {
       </button>
 
       {open && (
-        <div id="products-menu" className="absolute top-full right-0 w-[min(920px,92vw)] pt-2 z-50">
+        <div id="products-menu" className="absolute top-full right-0 w-[min(720px,92vw)] pt-2 z-50">
           <div className="rounded-2xl bg-white border border-border shadow-2xl overflow-hidden">
-            <div className="grid grid-cols-12">
+            <div className="flex max-h-[calc(100dvh-216px)]">
               {/* Categories */}
-              <div className="col-span-8 p-6">
-                <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+              <div className="min-w-0 flex-1 overflow-y-auto overscroll-contain nice-scrollbar p-6">
+                <div className="grid grid-cols-1 gap-y-1">
                   {categories.map((cat) => (
                     <div
                       key={cat.id}
@@ -259,7 +259,7 @@ function MegaMenu() {
               </div>
 
               {/* Side column */}
-              <div className="col-span-4 bg-navy-50/70 p-6 border-s border-border">
+              <div className="min-w-0 flex-1 overflow-y-auto overscroll-contain nice-scrollbar bg-navy-50/70 p-6 border-s border-border">
                 <p className="text-xs font-bold text-navy-400 mb-3">محصولات منتخب</p>
                 <div className="min-h-[179px] space-y-2.5">
                   {featured.length === 0 && (
@@ -296,17 +296,8 @@ function MegaMenu() {
                 </div>
               </div>
             </div>
-            <div className="flex items-center justify-between px-6 py-3 bg-navy-900 text-white">
-              <span className="text-xs text-navy-200">
-                بیش از ۲۰۰ ماده اولیه برای خطوط تولید شوینده، آرایشی و صنعتی
-              </span>
-              <Link
-                href="/products"
-                onClick={closeMenu}
-                className="text-xs font-bold text-brand-300 hover:text-brand-200 transition-colors"
-              >
-                مشاهده همه محصولات ←
-              </Link>
+            <div className="bg-navy-900 px-6 py-3 text-xs text-navy-200">
+              برای دیدن محصولات منتخب هر دسته، نشانگر را روی نام آن ببرید.
             </div>
           </div>
         </div>
