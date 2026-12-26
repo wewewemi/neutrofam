@@ -11,6 +11,7 @@ import {
   FileBadge,
   Beaker,
   ClipboardCheck,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   BookOpen,
@@ -22,12 +23,17 @@ import {
 import { Link, navigate } from "@/lib/router";
 import { ProductCard } from "@/components/shared/product-card";
 import { SectionTitle } from "@/components/shared/ui-bits";
-import { categories, brands, solutions } from "@/lib/data/reference";
+import { KgQtyInput, useFormulations } from "@/components/shared/formulation-controls";
+import { calculateFormulation, validateRequestedKg } from "@/lib/formulation-calc";
+import { formatWeightFa, parseDecimalInput } from "@/lib/pricing";
+import type { FormulationView } from "@/lib/types";
+import { categories, brands } from "@/lib/data/reference";
 import {
   products,
   bestsellers,
   specialOffers,
   getMinPrice,
+  getProductById,
   getPackage,
 } from "@/lib/data/products";
 import { articles } from "@/lib/data/articles";
@@ -447,61 +453,122 @@ export function OffersSection() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Industrial solutions                                                */
+/* Formulation preview                                                 */
 /* ------------------------------------------------------------------ */
 
-export function SolutionsSection() {
+export function FormulationsSection() {
+  const { items, error } = useFormulations();
+
   return (
-    <section className="py-12 md:py-16" aria-label="راهکارهای صنعتی">
+    <section className="bg-gradient-to-bl from-brand-100/70 via-brand-50 to-navy-50 py-12 md:py-16" aria-label="فرمول‌سازی">
       <div className="max-w-7xl mx-auto px-4 lg:px-6">
         <SectionTitle
-          eyebrow="راهکارهای صنعتی"
-          title="کیت مواد اولیه برای هر صنعت"
-          description="بر اساس خط تولید خود، مجموعه کامل مواد اولیه مورد نیاز را یک‌جا تهیه کنید."
+          eyebrow="فرمول‌سازی"
+          title="محاسبه مواد اولیه برای تولید"
+          description="فرمول و مقدار تولید را انتخاب کنید تا وزن هر ماده و هزینه مواد اولیه را ببینید."
+          action={
+            <Link href="/formulations" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-700 hover:text-brand-600">
+              همه فرمول‌ها
+              <ChevronLeft className="size-4" aria-hidden />
+            </Link>
+          }
         />
-        <div className="grid md:grid-cols-3 gap-5">
-          {solutions.map((sol, i) => (
-            <motion.div
-              key={sol.id}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.5, delay: i * 0.08 }}
-              className="group relative rounded-3xl overflow-hidden bg-navy-900 text-white card-shadow-hover"
-            >
-              <div className="relative h-44 md:h-48 overflow-hidden">
-                <img
-                  src={sol.image}
-                  alt={sol.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-navy-900 to-transparent" />
-              </div>
-              <div className="relative p-5 pt-4">
-                <h3 className="font-extrabold text-lg">{sol.title}</h3>
-                <p className="text-[13px] text-navy-200 leading-7 mt-2">{sol.description}</p>
-                <div className="flex flex-wrap gap-1.5 mt-4">
-                  {sol.categories.map((cid) => {
-                    const cat = categories.find((c) => c.id === cid);
-                    if (!cat) return null;
-                    return (
-                      <Link
-                        key={cid}
-                        href={`/products?category=${cid}`}
-                        className="text-[11px] font-bold rounded-full bg-white/10 border border-white/15 px-3 py-1 hover:bg-brand-500 hover:border-brand-500 transition-colors"
-                      >
-                        {cat.name}
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+        {error ? (
+          <p role="status" className="text-sm text-navy-600">دریافت فرمول‌ها ممکن نشد. دوباره تلاش کنید.</p>
+        ) : !items ? (
+          <div className="skeleton-shimmer h-72 rounded-3xl" aria-label="در حال دریافت فرمول‌ها" />
+        ) : items.length === 0 ? (
+          <p className="text-sm text-navy-600">هنوز فرمولی برای نمایش ثبت نشده است.</p>
+        ) : (
+          <FormulationPreview items={items} />
+        )}
       </div>
     </section>
+  );
+}
+
+function FormulationPreview({ items }: { items: FormulationView[] }) {
+  const [formula, setFormula] = useState(items[0]);
+  const [quantity, setQuantity] = useState(String(formula.baseTotalKg));
+  const kg = parseDecimalInput(quantity);
+  const error = validateRequestedKg(kg);
+  const estimate = kg !== null && !error
+    ? calculateFormulation(formula.ingredients, kg, { getProductById })
+    : null;
+
+  return (
+    <div className="grid overflow-hidden rounded-3xl border border-border bg-white card-shadow md:grid-cols-2 lg:grid-cols-[2fr_3fr]">
+      <div className="flex min-w-0 flex-col justify-center gap-5 bg-navy-900 bg-[linear-gradient(145deg,rgba(11,30,48,0.94),rgba(16,42,67,0.82)_48%,rgba(5,88,84,0.45)),url(/images/content/cat-laboratory.png)] bg-cover bg-center p-4 text-white sm:p-7 lg:p-9">
+        <div>
+          <label htmlFor="home-formula" className="mb-2 flex items-center gap-2 text-sm font-bold">
+            <FlaskConical className="size-5 text-brand-300" aria-hidden />
+            فرمول تولید
+          </label>
+          <div className="relative flex min-h-12 w-full items-center gap-2 rounded-xl bg-white px-3 py-3 text-navy-900 focus-within:ring-2 focus-within:ring-brand-300 focus-within:ring-offset-2 focus-within:ring-offset-navy-900 sm:px-4">
+            <span aria-hidden="true" className="min-w-0 flex-1 text-base font-bold leading-6 [overflow-wrap:anywhere]">
+              {formula.name}
+            </span>
+            <ChevronDown className="size-5 shrink-0 text-brand-700" aria-hidden />
+            <select
+              id="home-formula"
+              value={formula.id}
+              onChange={(event) => {
+                const selected = items.find((item) => item.id === event.target.value);
+                if (!selected) return;
+                setFormula(selected);
+                setQuantity(String(selected.baseTotalKg));
+              }}
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+            >
+              {items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+          </div>
+        </div>
+        <div>
+          <p className="mb-2 text-sm font-bold">مقدار تولید</p>
+          <div className="text-navy-900">
+            <KgQtyInput value={quantity} onChange={setQuantity} unit="kg" error={!!error} />
+          </div>
+          {error && <p className="mt-2 text-xs leading-6 text-rose-200" role="alert">{error}</p>}
+        </div>
+      </div>
+      <div className="flex min-w-0 flex-col gap-4 p-5 sm:p-7 lg:p-9">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="font-extrabold text-navy-900">مواد اولیه موردنیاز</h3>
+          <span className="text-xs font-bold text-navy-500">{toFa(formula.ingredients.length)} ماده</span>
+        </div>
+        <ul className="divide-y divide-border">
+          {formula.ingredients.map((ingredient, index) => (
+            <li key={ingredient.productId} className="flex items-center gap-3 py-2.5">
+              <img src={ingredient.image} alt="" className="size-10 shrink-0 rounded-lg border border-border object-cover" loading="lazy" />
+              <span className="min-w-0 flex-1 text-[13px] font-bold leading-6 text-navy-800">{ingredient.productName}</span>
+              <span className="shrink-0 text-xs font-extrabold text-brand-700">
+                {estimate ? formatWeightFa(estimate.rows[index].requiredKg) : "—"}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
+          <div>
+            <p className="text-xs font-bold text-navy-500">هزینه برآوردی مواد</p>
+            <p className="mt-1 text-lg font-extrabold text-navy-900">
+              {estimate && estimate.rows.every((row) => row.lineTotal !== null)
+                ? `${formatNumberFa(estimate.totalPrice)} تومان`
+                : "—"}
+            </p>
+          </div>
+          {estimate && (
+            <Link
+              href={`/formulations/${formula.slug}?kg=${estimate.totalKg}`}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-bold text-white hover:bg-brand-700"
+            >
+              جزئیات و سفارش
+              <ChevronLeft className="size-4" aria-hidden />
+            </Link>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 

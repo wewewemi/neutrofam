@@ -1,0 +1,116 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Minus, Plus } from "lucide-react";
+import { parseDecimalInput } from "@/lib/pricing";
+import { cn } from "@/lib/utils";
+import type { FormulationView } from "@/lib/types";
+
+export function useFormulations() {
+  const [items, setItems] = useState<FormulationView[] | null>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/formulations")
+      .then((r) => r.json())
+      .then((d) => {
+        if (!alive) return;
+        if (d.ok) setItems(d.formulations);
+        else setError(true);
+      })
+      .catch(() => alive && setError(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return { items, error };
+}
+
+/* ------------------------------------------------------------------ */
+/* Decimal quantity input (kg / g)                                     */
+/* ------------------------------------------------------------------ */
+
+export function KgQtyInput({
+  value,
+  onChange,
+  unit,
+  onUnitChange,
+  error,
+  size = "md",
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  unit: "kg" | "g";
+  onUnitChange?: (u: "kg" | "g") => void;
+  error?: boolean;
+  size?: "md" | "sm";
+}) {
+  return (
+    <div
+      className={cn(
+        "inline-flex items-stretch rounded-xl border overflow-hidden bg-white",
+        error ? "border-rose-400 ring-2 ring-rose-100" : "border-input focus-within:ring-2 focus-within:ring-brand-500/40"
+      )}
+      dir="ltr"
+    >
+      <button
+        type="button"
+        aria-label="کاهش"
+        className={cn(
+          "flex items-center justify-center text-navy-600 hover:bg-navy-50 transition-colors",
+          size === "sm" ? "w-8" : "w-10"
+        )}
+        onClick={() => {
+          const n = parseDecimalInput(value) ?? 0;
+          const step = unit === "g" ? 100 : 0.1;
+          const next = Math.max(unit === "g" ? 1 : 0.001, Number((n - step).toFixed(3)));
+          onChange(String(next));
+        }}
+      >
+        <Minus className="size-4" />
+      </button>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        inputMode="decimal"
+        aria-label="مقدار موردنظر"
+        className={cn(
+          "text-center font-extrabold text-navy-900 tabular-nums outline-none bg-white",
+          size === "sm" ? "w-20 text-sm py-1.5" : "w-28 text-base py-2"
+        )}
+      />
+      <button
+        type="button"
+        aria-label="افزایش"
+        className={cn(
+          "flex items-center justify-center text-navy-600 hover:bg-navy-50 transition-colors",
+          size === "sm" ? "w-8" : "w-10"
+        )}
+        onClick={() => {
+          const n = parseDecimalInput(value) ?? 0;
+          const step = unit === "g" ? 100 : 0.1;
+          onChange(String(Number((n + step).toFixed(3))));
+        }}
+      >
+        <Plus className="size-4" />
+      </button>
+      <div className="flex items-stretch border-s border-input">
+        {onUnitChange ? (["kg", "g"] as const).map((u) => (
+          <button
+            key={u}
+            type="button"
+            onClick={() => onUnitChange(u)}
+            className={cn(
+              "px-2.5 text-[11px] font-extrabold transition-colors",
+              unit === u ? "bg-brand-600 text-white" : "text-navy-400 hover:text-navy-600 bg-white"
+            )}
+          >
+            {u === "kg" ? "kg" : "g"}
+          </button>
+        )) : <span className="px-2 self-center text-xs font-bold">{unit}</span>}
+      </div>
+    </div>
+  );
+}

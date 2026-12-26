@@ -11,7 +11,7 @@ import { QuickViewModal } from "@/components/modals/quick-view-modal";
 import { AuthModal } from "@/components/modals/auth-modal";
 import { EmptyState } from "@/components/shared/ui-bits";
 
-import { Hero, CategoryGrid, BestsellersSection, OffersSection, SolutionsSection, WhyUsSection, QualitySection, BrandsSection, BlogSection } from "@/components/home/sections";
+import { Hero, CategoryGrid, BestsellersSection, OffersSection, FormulationsSection, WhyUsSection, QualitySection, BrandsSection, BlogSection } from "@/components/home/sections";
 import { ProductsPage } from "@/components/pages/products-page";
 import { ProductDetailPage } from "@/components/pages/product-detail-page";
 import { CategoriesPage } from "@/components/pages/categories-page";
@@ -41,7 +41,7 @@ function HomePage() {
       <CategoryGrid />
       <BestsellersSection />
       <OffersSection />
-      <SolutionsSection />
+      <FormulationsSection />
       <WhyUsSection />
       <QualitySection />
       <BrandsSection />
