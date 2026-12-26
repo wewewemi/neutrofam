@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect, type FormEvent } from "react";
+import { useState, useRef, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Search,
   FlaskConical,
   Truck,
   ShieldCheck,
@@ -18,9 +17,8 @@ import {
   Users,
   Building2,
   PackageCheck,
-  Atom,
 } from "lucide-react";
-import { Link, navigate } from "@/lib/router";
+import { Link } from "@/lib/router";
 import { ProductCard } from "@/components/shared/product-card";
 import { SectionTitle } from "@/components/shared/ui-bits";
 import { FeaturedCategoryGrid } from "@/components/shared/featured-category-grid";
@@ -43,279 +41,166 @@ import { articles } from "@/lib/data/articles";
 import { formatNumberFa, formatRelativeFa, toFa } from "@/lib/format";
 
 /* ------------------------------------------------------------------ */
-/* Hero — clean gradient hero with a compact auto-playing slider       */
+/* Hero                                                                */
 /* ------------------------------------------------------------------ */
 
-/* Slider slides — real category imagery and catalog routes */
 const HERO_SLIDES = [
   {
-    image: "/images/content/hero.png",
-    title: "مجموعه کامل مواد اولیه شیمیایی",
-    sub: "سورفکتانت، حلال و مواد تخصصی با مدارک فنی کامل",
+    image: "/images/content/hero-droplet.jpg",
+    title: "مواد اولیه مایع",
+    accent: "برای تولید مطمئن",
+    sub: "حلال‌ها و سورفکتانت‌های مناسب فرمول خود را بر اساس خلوص و مشخصات فنی انتخاب کنید.",
     href: "/products",
     cta: "مشاهده محصولات",
   },
   {
-    image: "/images/content/cat-raw.png",
-    title: "مواد اولیه شیمیایی",
-    sub: "پایه‌های تولید شوینده، آرایشی و صنعتی",
+    image: "/images/content/hero-molecule.jpg",
+    title: "ساختار مولکولی",
+    accent: "و انتخاب ماده اولیه",
+    sub: "فرمول شیمیایی، شماره CAS و مشخصات فنی مواد اولیه را پیش از خرید بررسی کنید.",
     href: "/products?category=raw-materials",
-    cta: "مشاهده دسته",
+    cta: "مشاهده مواد اولیه",
   },
   {
-    image: "/images/content/cat-industrial.png",
+    image: "/images/content/hero-laboratory.jpg",
     title: "مواد شیمیایی صنعتی",
-    sub: "برای تصفیه آب و خطوط تولید صنعتی",
+    accent: "از آزمایشگاه تا تولید",
+    sub: "برای آزمایش و تولید، مواد شیمیایی را با توجه به گرید و کاربردشان انتخاب کنید.",
     href: "/products?category=industrial",
     cta: "مشاهده دسته",
   },
   {
-    image: "/images/content/cat-detergent.png",
+    image: "/images/content/hero-packaging.jpg",
     title: "مواد اولیه شوینده",
-    sub: "مواد لازم برای مایع ظرفشویی، شامپو و پودر لباسشویی",
+    accent: "در بسته‌بندی مناسب",
+    sub: "از بسته‌های کوچک تا گالن و بشکه، اندازهٔ مناسب برای خط تولیدتان را انتخاب کنید.",
     href: "/products?category=detergent-ingredients",
     cta: "مشاهده دسته",
   },
 ] as const;
 
-function HeroSlider() {
+export function Hero() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchX = useRef<number | null>(null);
-  const swiped = useRef(false);
   const count = HERO_SLIDES.length;
+  const slide = HERO_SLIDES[index];
 
-  const go = (next: number) => setIndex(((next % count) + count) % count);
+  const go = (next: number) => setIndex((next + count) % count);
 
-  /* autoplay — respects reduced motion, pauses while hovered/focused */
   useEffect(() => {
     if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => setIndex((i) => (i + 1) % count), 5500);
     return () => clearInterval(timer);
   }, [paused, count]);
 
-  const slide = HERO_SLIDES[index];
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
-      className="relative mx-auto w-full max-w-md lg:mx-0 lg:max-w-none"
-      role="region"
-      aria-roledescription="اسلایدر"
-      aria-label="اسلایدهای معرفی نوتروفام"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-      onTouchStart={(e) => {
-        touchX.current = e.touches[0].clientX;
-      }}
-      onTouchEnd={(e) => {
-        if (touchX.current === null) return;
-        const dx = e.changedTouches[0].clientX - touchX.current;
-        touchX.current = null;
-        if (Math.abs(dx) > 40) {
-          swiped.current = true;
-          go(dx < 0 ? index + 1 : index - 1);
-          window.setTimeout(() => {
-            swiped.current = false;
-          }, 350);
-        }
-      }}
-    >
-      <div className="relative h-44 overflow-hidden rounded-2xl border border-white/15 shadow-xl shadow-navy-950/40 sm:h-52 sm:rounded-3xl lg:h-64">
-        <AnimatePresence initial={false}>
-          <motion.div
-            key={index}
-            initial={{ opacity: 0, scale: 1.05 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.55, ease: "easeOut" }}
-            className="absolute inset-0"
-          >
-            <Link
-              href={slide.href}
-              onClick={(e) => {
-                if (swiped.current) {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }
-              }}
-              className="group block h-full w-full"
-              aria-label={`${slide.title} — ${slide.cta}`}
-            >
-              <img
-                src={slide.image}
-                alt={slide.title}
-                className="h-full w-full object-cover"
-                loading={index === 0 ? "eager" : "lazy"}
-              />
-              <div
-                className="absolute inset-0 bg-gradient-to-t from-navy-950/75 via-navy-950/10 to-transparent"
-                aria-hidden
-              />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-3.5 sm:p-4">
-                <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-white sm:text-[15px]">
-                    <span className="line-clamp-1">{slide.title}</span>
-                    <ChevronLeft
-                      className="size-4 shrink-0 text-brand-300 transition-transform group-hover:-translate-x-0.5"
-                      aria-hidden
-                    />
-                  </p>
-                  <p className="mt-0.5 line-clamp-1 text-[10.5px] text-navy-200 sm:text-xs">{slide.sub}</p>
-                </div>
-                <span className="hidden shrink-0 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-md sm:inline-flex">
-                  {slide.cta}
-                </span>
-              </div>
-            </Link>
-          </motion.div>
-        </AnimatePresence>
+    <section className="bg-navy-950" aria-label="معرفی نوتروفام">
+      <div
+        role="region"
+        aria-roledescription="اسلایدر"
+        aria-label="اسلایدهای معرفی نوتروفام"
+        className="relative isolate mx-auto flex max-w-[1920px] touch-pan-y overflow-hidden md:min-h-[clamp(26rem,40vw,40rem)]"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
+        }}
+        onTouchStart={(event) => {
+          touchX.current = event.touches[0].clientX;
+        }}
+        onTouchEnd={(event) => {
+          if (touchX.current === null) return;
+          const dx = event.changedTouches[0].clientX - touchX.current;
+          touchX.current = null;
+          if (Math.abs(dx) > 40) {
+            setPaused(true);
+            go(dx < 0 ? index + 1 : index - 1);
+          }
+        }}
+      >
+        <div className="absolute inset-0 -z-10" aria-hidden>
+          <AnimatePresence initial={false}>
+            <motion.img
+              key={slide.image}
+              src={slide.image}
+              alt=""
+              fetchPriority={index === 0 ? "high" : "auto"}
+              className="absolute inset-x-0 top-0 h-[clamp(12rem,66vw,22rem)] max-[375px]:h-44 w-full object-cover object-left md:h-full md:object-[25%_center]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.45 }}
+            />
+          </AnimatePresence>
+          <div className="absolute inset-x-0 top-0 h-[clamp(12rem,66vw,22rem)] max-[375px]:h-44 bg-gradient-to-t from-navy-950 via-navy-950/10 to-transparent md:h-full md:bg-[linear-gradient(to_left,rgba(6,23,37,0.82),rgba(6,23,37,0.64)_36%,transparent_64%)]" />
+          <div className="absolute inset-x-0 bottom-0 hidden h-28 bg-gradient-to-t from-navy-950/60 to-transparent md:block" />
+        </div>
 
-        {/* arrows (sm+) — RTL: next points left, prev points right */}
-        <button
-          type="button"
-          onClick={() => go(index + 1)}
-          aria-label="اسلاید بعدی"
-          className="absolute left-2.5 top-1/2 hidden size-9 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-navy-950/40 text-white backdrop-blur-md transition-colors hover:bg-navy-950/60 sm:grid"
-        >
-          <ChevronLeft className="size-4.5" aria-hidden />
-        </button>
-        <button
-          type="button"
-          onClick={() => go(index - 1)}
-          aria-label="اسلاید قبلی"
-          className="absolute right-2.5 top-1/2 hidden size-9 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-navy-950/40 text-white backdrop-blur-md transition-colors hover:bg-navy-950/60 sm:grid"
-        >
-          <ChevronRight className="size-4.5" aria-hidden />
-        </button>
-      </div>
-
-      {/* dots — below the panel so they never fight the caption */}
-      <div className="mt-2.5 flex items-center justify-center gap-1.5">
-        {HERO_SLIDES.map((s, i) => (
-          <button
-            key={s.title}
-            type="button"
-            onClick={() => go(i)}
-            aria-label={`اسلاید ${toFa(i + 1)}`}
-            aria-current={i === index}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              i === index ? "w-6 bg-brand-400" : "w-1.5 bg-white/30 hover:bg-white/50"
-            }`}
-          />
-        ))}
-      </div>
-    </motion.div>
-  );
-}
-
-function HeroSearch() {
-  const [q, setQ] = useState("");
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const term = q.trim();
-    navigate(term ? `/products?q=${encodeURIComponent(term)}` : "/products");
-  };
-
-  return (
-    <motion.form
-      initial={{ opacity: 0, y: 18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.18 }}
-      role="search"
-      onSubmit={submit}
-      className="w-full max-w-md lg:max-w-lg"
-    >
-      <label className="sr-only" htmlFor="hero-search">
-        جستجوی ماده اولیه
-      </label>
-      <div className="relative">
-        <Search
-          className="pointer-events-none absolute start-4 top-1/2 size-4.5 -translate-y-1/2 text-navy-300"
-          aria-hidden
-        />
-        <input
-          id="hero-search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="نام ماده، برند یا دسته‌بندی…"
-          autoComplete="off"
-          className="h-12 w-full rounded-2xl border border-white/20 bg-white/10 pe-[5.4rem] ps-11 text-sm font-medium text-white backdrop-blur-md outline-none transition placeholder:text-navy-300 focus:border-brand-400/60 focus:ring-2 focus:ring-brand-400/30"
-        />
-        <button
-          type="submit"
-          className="absolute end-1.5 top-1/2 h-10 -translate-y-1/2 rounded-xl bg-brand-500 px-4 text-sm font-bold text-white transition-all hover:bg-brand-400 active:scale-[0.97] touch-manipulation"
-        >
-          جستجو
-        </button>
-      </div>
-    </motion.form>
-  );
-}
-
-export function Hero() {
-  return (
-    <section
-      className="relative isolate flex items-center overflow-hidden
-                 min-h-[calc(100svh-8.5rem)] sm:min-h-[32rem] md:min-h-[34rem] lg:min-h-[36rem]"
-      aria-label="معرفی نوتروفام"
-    >
-      {/* Static gradient backdrop */}
-      <div className="absolute inset-0 bg-brand-gradient" aria-hidden />
-      <div className="absolute inset-0 bg-molecular-dots-light opacity-20 mix-blend-soft-light" aria-hidden />
-      <div className="absolute -top-28 -start-24 size-96 rounded-full bg-brand-500/20 blur-3xl" aria-hidden />
-      <div className="absolute -bottom-36 end-[-8%] size-[28rem] rounded-full bg-navy-400/10 blur-3xl" aria-hidden />
-      <Atom className="absolute top-14 start-10 hidden size-44 text-white/5 md:block" aria-hidden />
-
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-4 lg:px-6 py-10 sm:py-14 md:py-16 lg:py-12 [@media(max-height:700px)]:py-6">
-        <div className="grid items-center gap-7 sm:gap-9 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
-          <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-3.5 text-center text-white [@media(max-height:700px)]:gap-2.5 sm:gap-4 lg:mx-0 lg:items-start lg:text-start">
-            {/* eyebrow badge (hidden on very short screens) */}
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="[@media(max-height:700px)]:hidden"
-            >
-              <span className="inline-flex items-center gap-2 rounded-full border border-brand-400/40 bg-brand-500/10 px-3.5 py-1.5 text-[11px] font-bold text-brand-200 backdrop-blur-sm sm:text-xs">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-400 opacity-60" />
-                  <span className="relative inline-flex size-2 rounded-full bg-brand-300" />
-                </span>
-                تأمین‌کننده مواد اولیه صنایع شوینده، آرایشی و صنعتی
-              </span>
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.06 }}
-              className="text-[clamp(1.6rem,7.5vw,2.2rem)] font-extrabold leading-[1.35] text-balance sm:text-3xl sm:leading-[1.3] md:text-4xl lg:text-[2.55rem] lg:leading-[1.25]"
-            >
-              مواد اولیه شیمیایی{" "}
-              <span className="bg-gradient-to-l from-brand-200 via-brand-300 to-brand-400 bg-clip-text text-transparent">
-                برای تولید مطمئن
-              </span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.12 }}
-              className="max-w-md text-[clamp(0.9rem,3.6vw,1rem)] leading-7 text-navy-100/90 text-pretty sm:text-base sm:leading-8 md:text-lg"
-            >
-              سورفکتانت، حلال و مواد تخصصی با مدارک فنی کامل و ارسال به سراسر ایران.
-            </motion.p>
-
-            <HeroSearch />
+        <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-5 pt-[clamp(10rem,57vw,19rem)] pb-5 max-[375px]:px-4 max-[375px]:pt-36 max-[375px]:pb-3 sm:px-8 md:justify-center md:px-10 md:py-12 lg:px-14 xl:px-16">
+          <div className="md:w-[48%]">
+            <div aria-live={paused ? "polite" : "off"} aria-atomic="true">
+              <h1 className="text-[clamp(1.65rem,7.2vw,2.4rem)] font-extrabold leading-[1.4] text-white max-[375px]:text-2xl md:text-[clamp(2rem,3.8vw,3.6rem)]">
+                {slide.title}
+                <span className="block text-brand-300">{slide.accent}</span>
+              </h1>
+              <p className="mt-3 max-w-md text-sm font-medium leading-7 text-navy-100 max-[375px]:mt-2 max-[375px]:text-[13px] max-[375px]:leading-6 sm:text-base md:mt-5 md:leading-8">
+                {slide.sub}
+              </p>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-3 max-[375px]:mt-3 max-[375px]:gap-1 md:mt-8 lg:gap-5">
+              <Link
+                href={slide.href}
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-300 px-4 text-sm font-extrabold text-navy-950 max-[375px]:px-3 max-[375px]:text-xs transition-colors hover:bg-brand-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:px-6"
+              >
+                {slide.cta}
+                <ChevronLeft className="size-4" aria-hidden />
+              </Link>
+              <Link
+                href="/formulations"
+                className="inline-flex h-12 items-center gap-2 rounded-xl px-2 text-sm font-bold text-white transition-colors max-[375px]:text-xs hover:text-brand-200 focus-visible:outline-2 focus-visible:outline-brand-300"
+              >
+                <FlaskConical className="size-4.5 text-brand-300" aria-hidden />
+                فرمول‌سازی
+              </Link>
+            </div>
           </div>
 
-          <HeroSlider />
+          <div className="mt-5 flex items-center justify-between gap-4 max-[375px]:mt-3 md:absolute md:bottom-7 md:left-10 md:mt-0 lg:left-14 xl:left-[max(4rem,calc((100vw-80rem)/2+4rem))]">
+            <div className="flex items-center gap-1">
+              {HERO_SLIDES.map((item, i) => (
+                <button
+                  key={item.image}
+                  type="button"
+                  onClick={() => go(i)}
+                  aria-label={`اسلاید ${toFa(i + 1)}`}
+                  aria-current={i === index}
+                  className="grid h-10 w-7 place-items-center focus-visible:outline-2 focus-visible:outline-brand-300 sm:w-9"
+                >
+                  <span className={`h-1 w-full rounded-full transition-colors ${i === index ? "bg-brand-300" : "bg-white/35"}`} />
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => go(index - 1)}
+                aria-label="اسلاید قبلی"
+                className="grid size-10 place-items-center rounded-full border border-white/40 bg-navy-950/30 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-brand-300 sm:size-11"
+              >
+                <ChevronRight className="size-5" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => go(index + 1)}
+                aria-label="اسلاید بعدی"
+                className="grid size-10 place-items-center rounded-full border border-white/40 bg-navy-950/30 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-brand-300 sm:size-11"
+              >
+                <ChevronLeft className="size-5" aria-hidden />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
