@@ -3,8 +3,24 @@
 import { useEffect, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { parseDecimalInput } from "@/lib/pricing";
+import { getProductById } from "@/lib/data/products";
 import { cn } from "@/lib/utils";
 import type { FormulationView } from "@/lib/types";
+
+export function IngredientPackages({ productId }: { productId: string }) {
+  const packages = getProductById(productId)?.packages;
+  if (!packages?.length) return null;
+
+  return (
+    <span className="mt-1 block text-[11px] font-medium leading-5 text-navy-600">
+      {packages.map((pkg, index) => (
+        <span key={pkg.id} className="inline-block max-w-full pe-1 last:pe-0">
+          {pkg.label}{index < packages.length - 1 ? "، " : ""}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 export function useFormulations() {
   const [items, setItems] = useState<FormulationView[] | null>(null);

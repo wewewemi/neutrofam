@@ -23,7 +23,7 @@ import {
 import { Link, navigate } from "@/lib/router";
 import { ProductCard } from "@/components/shared/product-card";
 import { SectionTitle } from "@/components/shared/ui-bits";
-import { KgQtyInput, useFormulations } from "@/components/shared/formulation-controls";
+import { IngredientPackages, KgQtyInput, useFormulations } from "@/components/shared/formulation-controls";
 import { calculateFormulation, validateRequestedKg } from "@/lib/formulation-calc";
 import { formatWeightFa, parseDecimalInput } from "@/lib/pricing";
 import type { FormulationView } from "@/lib/types";
@@ -534,22 +534,28 @@ function FormulationPreview({ items }: { items: FormulationView[] }) {
       </div>
       <div className="flex min-w-0 flex-col gap-4 p-5 sm:p-7 lg:p-9">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="font-extrabold text-navy-900">مواد اولیه موردنیاز</h3>
+          <h3 className="font-extrabold text-navy-900">مواد اولیه و بسته‌بندی‌ها</h3>
           <span className="text-xs font-bold text-navy-500">{toFa(formula.ingredients.length)} ماده</span>
         </div>
         <ul className="divide-y divide-border">
           {formula.ingredients.slice(0, 3).map((ingredient, index) => (
             <li key={ingredient.productId} className="flex items-center gap-3 py-2.5">
               <img src={ingredient.image} alt="" className="size-10 shrink-0 rounded-lg border border-border object-cover" loading="lazy" />
-              <span className="min-w-0 flex-1 text-[13px] font-bold leading-6 text-navy-800">{ingredient.productName}</span>
+              <span className="min-w-0 flex-1 text-[13px] font-bold leading-6 text-navy-800">
+                {ingredient.productName}
+                <IngredientPackages productId={ingredient.productId} />
+              </span>
               <span className="shrink-0 text-xs font-extrabold text-brand-700">
-                {estimate ? formatWeightFa(estimate.rows[index].requiredKg) : "—"}
+                {estimate && estimate.rows[index].kgPrice !== null ? formatWeightFa(estimate.rows[index].requiredKg) : "—"}
               </span>
             </li>
           ))}
         </ul>
         {formula.ingredients.length > 3 && (
           <p className="text-xs text-navy-500">و {toFa(formula.ingredients.length - 3)} ماده دیگر</p>
+        )}
+        {estimate && estimate.rows.some((row) => row.kgPrice === null) && (
+          <p className="text-xs leading-6 text-amber-800">برای بعضی مواد، وزن معادل بسته مشخص نیست.</p>
         )}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
           <div>

@@ -19,12 +19,10 @@ import {
 import { Link, navigate } from "@/lib/router";
 import { useCart, useHydrated, makeFormulationLine } from "@/lib/stores";
 import { requireLogin } from "@/lib/auth-guard";
-import { KgQtyInput, useFormulations } from "@/components/shared/formulation-controls";
+import { IngredientPackages, KgQtyInput, useFormulations } from "@/components/shared/formulation-controls";
 import { MobileCartBar } from "@/components/shared/mobile-cart-bar";
-import { products, getProductById } from "@/lib/data/products";
+import { getProductById } from "@/lib/data/products";
 import {
-  isWeightProduct,
-  formatKgFa,
   formatWeightFa,
   parseDecimalInput,
   toFaDigits,
@@ -35,10 +33,7 @@ import {
   validateRequestedKg,
   GRAMS_PER_KG,
 } from "@/lib/formulation-calc";
-import {
-  formatNumberFa,
-  stockStatusLabels,
-} from "@/lib/format";
+import { formatNumberFa } from "@/lib/format";
 import { Breadcrumbs, EmptyState } from "@/components/shared/ui-bits";
 import { cn } from "@/lib/utils";
 import type { FormulationView } from "@/lib/types";
@@ -138,8 +133,9 @@ export function FormulationsPage() {
                 {/* top 3 ingredients with percent bars */}
                 {f.ingredients.slice(0, 3).map((ing) => (
                   <div key={ing.productId} className="flex items-center gap-2">
-                    <span className="text-[12px] font-bold text-navy-700 truncate flex-1">
-                      {ing.productName}
+                    <span className="min-w-0 flex-1 text-[12px] font-bold text-navy-700">
+                      <span className="block truncate">{ing.productName}</span>
+                      <IngredientPackages productId={ing.productId} />
                     </span>
                     <div className="w-16 h-1.5 rounded-full bg-navy-100 overflow-hidden shrink-0">
                       <div
@@ -228,8 +224,6 @@ export function FormulationCalculatorPage() {
     };
   }, []);
 
-  const weightProducts = useMemo(() => products.filter(isWeightProduct), []);
-
   /* requested amount in kg — parsed live from the input */
   const requested = useMemo(() => {
     const n = parseDecimalInput(qtyInput);
@@ -253,6 +247,7 @@ export function FormulationCalculatorPage() {
     );
   }, [data, requested]);
 
+  const missingWeight = calc?.rows.some((row) => row.kgPrice === null) ?? false;
   const shortages = calc ? calc.stock.filter((s) => !s.ok) : [];
 
   const batch = data ? lines.filter((line) => line.formulation?.slug === data.slug) : [];
@@ -263,7 +258,7 @@ export function FormulationCalculatorPage() {
   const saveBatch = (kg: number) => {
     if (!data || validateRequestedKg(kg)) return;
     const next = calculateFormulation(data.ingredients, kg, { getProductById });
-    if (next.stock.some((item) => !item.ok)) return;
+    if (!next.allInStock || next.rows.some((row) => row.kgPrice === null)) return;
     addFormulationLines(next.rows.map((row) =>
       makeFormulationLine(row.productId, data.slug, data.name, next.totalKg, row.requiredKg)
     ));
@@ -298,7 +293,7 @@ export function FormulationCalculatorPage() {
       </div>
     );
   }
-  const purchaseAction = inCart && calc ? (
+  const purchaseAction = inCart && calc && !missingWeight ? (
     <div dir="ltr" className="flex shrink-0 items-center rounded-xl border border-brand-200 bg-white text-navy-700">
       <button type="button" aria-label="حذف فرمولاسیون از سبد" className="grid size-10 place-items-center text-rose-600" onClick={() => removeFormulation(data.slug)}>
         <Trash2 className="size-4" />
@@ -307,7 +302,7 @@ export function FormulationCalculatorPage() {
         onClick={() => saveBatch(Math.max(1, Math.round(calc.totalKg * 1000) - 100) / 1000)}>
         <Minus className="size-4" />
       </button>
-      <span className="text-sm font-bold tabular-nums">{formatKgFa(calc.totalKg)} kg</span>
+      <span className="text-sm font-bold tabular-nums">{formatWeightFa(calc.totalKg)}</span>
       <button type="button" aria-label="افزایش مقدار فرمولاسیون" className="grid size-10 place-items-center"
         onClick={() => saveBatch((Math.round(calc.totalKg * 1000) + 100) / 1000)}>
         <Plus className="size-4" />
@@ -320,7 +315,7 @@ export function FormulationCalculatorPage() {
         if (!requireLogin()) return;
         if (requested) saveBatch(requested);
       }}
-      disabled={!calc || !!requestError || shortages.length > 0}
+      disabled={!calc || !!requestError || missingWeight || shortages.length > 0}
       className="h-12 px-4 lg:w-full shrink-0 rounded-xl font-bold text-sm flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white disabled:bg-navy-100 disabled:text-navy-400"
     >
       <ShoppingBag className="size-4.5" />
@@ -331,7 +326,7 @@ export function FormulationCalculatorPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 md:py-8">
-      <MobileCartBar amount={calc?.totalPrice ?? null} caption={calc ? formatWeightFa(calc.totalKg) : "مبلغ قابل پرداخت"}>
+      <MobileCartBar amount={missingWeight ? null : calc?.totalPrice ?? null} caption={calc ? formatWeightFa(calc.totalKg) : "مبلغ قابل پرداخت"}>
         {purchaseAction}
       </MobileCartBar>
       <Breadcrumbs
@@ -342,7 +337,7 @@ export function FormulationCalculatorPage() {
         ]}
       />
 
-      <div className="grid lg:grid-cols-[1fr_380px] gap-6 items-start">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
         {/* Composition table */}
         <div className="rounded-2xl border border-border bg-white card-shadow overflow-hidden">
           <div className="flex items-center justify-between gap-3 p-5 pb-4 border-b border-border bg-gradient-to-l from-brand-50/70 to-transparent">
@@ -370,20 +365,19 @@ export function FormulationCalculatorPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-[11px] text-navy-400 bg-navy-50/60">
-                  <th className="font-bold text-right px-4 py-3">ماده اولیه</th>
+                  <th className="font-bold text-right px-4 py-3">ماده اولیه و بسته‌بندی</th>
                   <th className="font-bold text-center px-2 py-3">درصد ترکیب</th>
                   <th className="font-bold text-center px-2 py-3">مقدار پایه</th>
-                  <th className="font-bold text-center px-2 py-3">مقدار لازم برای سفارش شما</th>
+                  <th className="font-bold text-center px-2 py-3">مقدار لازم</th>
                   <th className="font-bold text-center px-2 py-3">قیمت هر کیلو</th>
                   <th className="font-bold text-center px-2 py-3">مبلغ</th>
-                  <th className="font-bold text-center px-4 py-3">موجودی انبار</th>
+                  <th className="font-bold text-center px-4 py-3">وضعیت</th>
                 </tr>
               </thead>
               <tbody>
                 {calc?.rows.map((row, i) => {
                   const st = calc.stock[i];
                   const ing = data.ingredients[i];
-                  const stock = stockStatusLabels[ing.stockStatus];
                   return (
                     <tr
                       key={row.productId}
@@ -401,12 +395,10 @@ export function FormulationCalculatorPage() {
                             loading="lazy"
                           />
                           <span className="min-w-0">
-                            <span className="block font-bold text-navy-900 text-[13px] line-clamp-1 group-hover/min:text-brand-700 transition-colors">
+                            <span className="block font-bold text-navy-900 text-[13px] leading-5 group-hover/min:text-brand-700 transition-colors">
                               {ing.productName}
                             </span>
-                            <span className="block text-[10.5px] text-navy-400 mt-0.5" dir="ltr">
-                              {ing.englishName}
-                            </span>
+                            <IngredientPackages productId={ing.productId} />
                           </span>
                         </Link>
                       </td>
@@ -424,14 +416,11 @@ export function FormulationCalculatorPage() {
                         </span>
                       </td>
                       <td className="px-2 py-3 text-center text-[13px] font-bold text-navy-600">
-                        {formatKgFa(row.qtyKg)} kg
+                        {row.kgPrice !== null ? formatWeightFa(row.qtyKg) : "—"}
                       </td>
                       <td className="px-2 py-3 text-center">
-                        <span className="text-[14px] font-extrabold text-navy-900" dir="ltr">
-                          {formatKgFa(row.requiredKg)} kg
-                        </span>
-                        <span className="block text-[10.5px] text-navy-400 mt-0.5">
-                          ≈ {toFaDigits(formatDecimalGrams(row.requiredGrams))} گرم
+                        <span className="text-[13px] font-extrabold text-navy-900">
+                          {row.kgPrice !== null ? formatWeightFa(row.requiredKg) : "—"}
                         </span>
                       </td>
                       <td className="px-2 py-3 text-center text-[12.5px] font-bold text-navy-600" dir="ltr">
@@ -441,20 +430,17 @@ export function FormulationCalculatorPage() {
                         {row.lineTotal !== null ? formatNumberFa(row.lineTotal) : "—"}
                       </td>
                       <td className="px-4 py-3 text-center">
-                        {st.ok ? (
+                        {row.kgPrice === null ? "—" : st.ok ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 rounded-full px-2.5 py-1">
                             <CheckCircle2 className="size-3.5" />
-                            موجود ({formatKgFa(st.availableKg ?? 0)} kg)
+                            موجود
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-100 rounded-full px-2.5 py-1">
                             <AlertTriangle className="size-3.5" />
-                            {st.availableKg === 0 ? "ناموجود" : `تنها ${formatKgFa(st.availableKg ?? 0)} kg`}
+                            موجودی ناکافی
                           </span>
                         )}
-                        <span className={cn("block text-[10px] mt-1 font-medium", stock.color, "rounded")}>
-                          {stock.label}
-                        </span>
                       </td>
                     </tr>
                   );
@@ -479,25 +465,25 @@ export function FormulationCalculatorPage() {
                     />
                     <div className="flex-1 min-w-0">
                       <p className="font-bold text-navy-900 text-[13px] leading-5">{ing.productName}</p>
-                      <p className="text-[10.5px] text-navy-400 mt-0.5" dir="ltr">{ing.englishName}</p>
+                      <IngredientPackages productId={ing.productId} />
                       <div className="flex items-center gap-3 mt-2 flex-wrap">
                         <span className="text-[11px] font-extrabold text-brand-700 bg-brand-50 rounded-full px-2 py-0.5" dir="ltr">
                           {toFaDigits(String(row.percent).replace(".", "٫"))}٪
                         </span>
                         <span className="text-[12px] font-bold text-navy-700">
-                          لازم: {formatWeightFa(row.requiredKg)}
+                          لازم: {row.kgPrice !== null ? formatWeightFa(row.requiredKg) : "—"}
                         </span>
-                        <span className="text-[11px] text-navy-400">پایه: {formatKgFa(row.qtyKg)} kg</span>
+                        <span className="text-[11px] text-navy-400">پایه: {row.kgPrice !== null ? formatWeightFa(row.qtyKg) : "—"}</span>
                       </div>
                       <div className="flex items-center justify-between gap-2 mt-2">
                         <span className="text-[12.5px] font-extrabold text-navy-900">
                           {row.lineTotal !== null ? `${formatNumberFa(row.lineTotal)} تومان` : "—"}
                         </span>
-                        {st.ok ? (
+                        {row.kgPrice === null ? "—" : st.ok ? (
                           <span className="text-[11px] font-bold text-emerald-700">موجود در انبار</span>
                         ) : (
                           <span className="text-[11px] font-bold text-rose-700">
-                            موجودی ناکافی ({formatKgFa(st.availableKg ?? 0)} kg)
+                            موجودی ناکافی
                           </span>
                         )}
                       </div>
@@ -514,15 +500,15 @@ export function FormulationCalculatorPage() {
                 <Scale className="size-4 text-brand-600" />
                 مجموع مواد:
               </span>
-              <span className="font-extrabold text-navy-900" dir="ltr">
-                {formatKgFa(calc.totalKg)} kg = {toFaDigits(formatDecimalGrams(calc.totalKg * GRAMS_PER_KG))} g
+              <span className="font-extrabold text-navy-900">
+                {formatWeightFa(calc.totalKg)}
               </span>
             </div>
           )}
         </div>
 
         {/* Calculator sidebar */}
-        <aside className="lg:sticky lg:top-36 space-y-4">
+        <aside className="lg:sticky lg:top-[172px] space-y-4">
           <div className="rounded-2xl border border-border bg-white card-shadow p-5">
             <h2 className="font-extrabold text-navy-900 flex items-center gap-2">
               <FlaskConical className="size-5 text-brand-600" />
@@ -576,7 +562,7 @@ export function FormulationCalculatorPage() {
                 <div className="flex items-center justify-between text-[13px]">
                   <span className="text-navy-600 font-bold">هزینه کل مواد</span>
                   <span className="font-extrabold text-brand-700 text-[15px]">
-                    {formatNumberFa(calc.totalPrice)} تومان
+                    {missingWeight ? "—" : `${formatNumberFa(calc.totalPrice)} تومان`}
                   </span>
                 </div>
               </div>
@@ -585,6 +571,12 @@ export function FormulationCalculatorPage() {
                 <Info className="size-4 shrink-0 mt-0.5" />
                 برای دیدن مقادیر و قیمت، مقدار تولید را وارد کنید.
               </div>
+            )}
+
+            {missingWeight && (
+              <p className="mt-3 text-xs leading-6 text-amber-800" role="status">
+                وزن معادل بسته برای بعضی مواد مشخص نیست. برای سفارش، واحد فروش را بررسی کنید.
+              </p>
             )}
 
             {/* stock summary */}
@@ -597,7 +589,7 @@ export function FormulationCalculatorPage() {
                 <ul className="mt-2 space-y-1.5 text-[12px] text-rose-700 leading-6 list-disc list-inside">
                   {shortages.map((s) => (
                     <li key={s.productId}>
-                      {s.product?.name ?? s.productId} — نیاز {formatKgFa(s.requiredKg)} kg از {formatKgFa(s.availableKg ?? 0)} kg
+                      {s.product?.name ?? s.productId}
                     </li>
                   ))}
                 </ul>
@@ -615,7 +607,7 @@ export function FormulationCalculatorPage() {
           <div className="rounded-2xl border border-border bg-white card-shadow p-5 space-y-3">
             <p className="flex items-start gap-2.5 text-[12px] text-navy-500 leading-6">
               <Package className="size-4 text-brand-600 shrink-0 mt-0.5" />
-              هر ماده اولیه با انتخاب بسته‌بندی به‌صورت وزنی (کیلوگرم) و بر اساس قیمت روز فروشگاه قیمت‌گذاری می‌شود.
+              بسته‌بندی‌های هر کالا زیر نام آن آمده‌اند. هزینه مواد بر اساس وزن موردنیاز فرمول محاسبه می‌شود.
             </p>
             <p className="flex items-start gap-2.5 text-[12px] text-navy-500 leading-6">
               <CheckCircle2 className="size-4 text-brand-600 shrink-0 mt-0.5" />
@@ -626,9 +618,4 @@ export function FormulationCalculatorPage() {
       </div>
     </div>
   );
-}
-
-/** integer grams with Persian digits */
-function formatDecimalGrams(g: number): string {
-  return toFaDigits(Math.round(g).toLocaleString("en-US"));
 }
