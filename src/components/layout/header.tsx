@@ -15,7 +15,6 @@ import {
   LayoutGrid,
   BookOpen,
   Info,
-  Percent,
   HelpCircle,
   PackageSearch,
   FlaskConical,
@@ -276,7 +275,6 @@ const navLinks = [
   { href: "/products", label: "محصولات", icon: Search, mega: true },
   { href: "/formulations", label: "فرمولاسازی", icon: FlaskConical },
   { href: "/categories", label: "دسته‌بندی‌ها", icon: LayoutGrid },
-  { href: "/products?offer=1", label: "پیشنهاد ویژه", icon: Percent, hot: true },
   { href: "/blog", label: "مجله نوتروفام", icon: BookOpen },
   { href: "/about", label: "درباره ما", icon: Info },
   { href: "/contact", label: "تماس با ما", icon: Phone },
@@ -425,9 +423,6 @@ export function Header() {
                           : "text-navy-600 hover:text-brand-700 hover:bg-navy-50"
                       )}
                     >
-                      {item.hot && (
-                        <span className="size-1.5 rounded-full bg-rose-500 animate-pulse" aria-hidden />
-                      )}
                       {item.label}
                     </Link>
                   </li>

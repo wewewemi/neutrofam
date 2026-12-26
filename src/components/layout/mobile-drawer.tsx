@@ -8,7 +8,6 @@ import {
   Phone,
   HelpCircle,
   PackageSearch,
-  Percent,
   ShieldCheck,
   ScrollText,
   Truck,
@@ -64,7 +63,6 @@ export function MobileDrawer() {
               <nav className="py-2" aria-label="پیوندهای منو">
                 {[
                   { href: "/products", label: "فروشگاه محصولات", icon: Store },
-                  { href: "/products?offer=1", label: "پیشنهادهای ویژه", icon: Percent },
                   { href: "/blog", label: "مجله نوتروفام", icon: BookOpen },
                   { href: "/about", label: "درباره نوتروفام", icon: Info },
                   { href: "/contact", label: "تماس با ما", icon: Phone },
