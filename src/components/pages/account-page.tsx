@@ -578,7 +578,7 @@ function SettingsTab({
       <div className="mt-6 rounded-2xl border border-rose-100 bg-rose-50/50 p-5">
         <p className="text-sm font-bold text-rose-900 mb-1">خروج از حساب</p>
         <p className="text-[12px] text-rose-700/80 mb-3">
-          با خروج، سبد خرید و علاقه‌مندی‌های شما در همین مرورگر حفظ می‌شود.
+          با خروج، سبد خرید پنهان می‌شود و با ورود دوباره به همین حساب در این مرورگر برمی‌گردد.
         </p>
         <button
           onClick={() => {

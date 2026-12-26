@@ -3,7 +3,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { useSyncExternalStore } from "react";
-import type { CartLine, FormulationRef } from "@/lib/types";
+import { normalizePhone } from "@/lib/format";
+import type { Address, BuyerInfo, CartLine, FormulationRef, UserProfile } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
 /* Formulation helper (cart lines that sell by weight)                 */
@@ -21,12 +22,75 @@ export function makeFormulationLine(
 }
 
 /* ------------------------------------------------------------------ */
+/* Auth / user store                                                   */
+/* ------------------------------------------------------------------ */
+
+interface AuthState {
+  user: UserProfile | null;
+  addresses: Address[];
+  /** buyer info saved after each successful checkout, keyed by the
+      (normalized) buyer phone so returning customers are asked once */
+  buyerInfoByPhone: Record<string, BuyerInfo>;
+  login: (user: UserProfile) => void;
+  logout: () => void;
+  updateUser: (patch: Partial<UserProfile>) => void;
+  addAddress: (address: Address) => void;
+  updateAddress: (address: Address) => void;
+  removeAddress: (id: string) => void;
+  setDefaultAddress: (id: string) => void;
+  saveBuyerInfo: (phone: string, info: BuyerInfo) => void;
+}
+
+export const useAuth = create<AuthState>()(
+  persist(
+    (set) => ({
+      user: null,
+      addresses: [],
+      buyerInfoByPhone: {},
+      login: (user) => set({ user }),
+      logout: () => set({ user: null }),
+      updateUser: (patch) =>
+        set((state) => ({
+          user: state.user ? { ...state.user, ...patch } : null,
+        })),
+      addAddress: (address) =>
+        set((state) => ({
+          addresses: [...state.addresses, address],
+        })),
+      updateAddress: (address) =>
+        set((state) => ({
+          addresses: state.addresses.map((a) => (a.id === address.id ? address : a)),
+        })),
+      removeAddress: (id) =>
+        set((state) => ({ addresses: state.addresses.filter((a) => a.id !== id) })),
+      setDefaultAddress: (id) =>
+        set((state) => ({
+          addresses: state.addresses.map((a) => ({
+            ...a,
+            isDefault: a.id === id,
+          })),
+        })),
+      saveBuyerInfo: (phone, info) =>
+        set((state) => ({
+          buyerInfoByPhone: { ...state.buyerInfoByPhone, [phone]: info },
+        })),
+    }),
+    { name: "nf-auth" }
+  )
+);
+
+/* ------------------------------------------------------------------ */
 /* Cart store                                                          */
 /* ------------------------------------------------------------------ */
 
-interface CartState {
+interface CartData {
   lines: CartLine[];
   couponCode: string | null;
+}
+
+interface CartState extends CartData {
+  cartsByPhone: Record<string, CartData>;
+  ownerPhone: string;
   addLine: (line: CartLine) => void;
   /** add a full formulation batch — replaces any existing lines of the
       same formulation so quantities and requestedQty stay consistent */
@@ -39,11 +103,21 @@ interface CartState {
   hasLine: (productId: string, packageId?: string) => boolean;
 }
 
+function cartOwner(user: UserProfile | null) {
+  return user ? normalizePhone(user.phone) : "";
+}
+
+function savedCarts({ ownerPhone, cartsByPhone, lines, couponCode }: CartState) {
+  return ownerPhone ? { ...cartsByPhone, [ownerPhone]: { lines, couponCode } } : cartsByPhone;
+}
+
 export const useCart = create<CartState>()(
   persist(
     (set, get) => ({
       lines: [],
       couponCode: null,
+      ownerPhone: cartOwner(useAuth.getState().user),
+      cartsByPhone: {},
       addLine: (line) =>
         set((state) => {
           const idx = state.lines.findIndex(
@@ -94,9 +168,38 @@ export const useCart = create<CartState>()(
           ? get().lines.some((l) => l.productId === productId && l.packageId === packageId)
           : get().lines.some((l) => l.productId === productId),
     }),
-    { name: "nf-cart" }
+    {
+      name: "nf-cart",
+      partialize: (state) => ({ cartsByPhone: savedCarts(state) }),
+      merge: (stored, current) => {
+        const previous = stored as Partial<CartState> | undefined;
+        const { ownerPhone } = current;
+        const cartsByPhone = previous?.cartsByPhone ?? {};
+        // The old single cart can only be attributed to an already signed-in account.
+        if (ownerPhone && !previous?.cartsByPhone && previous?.lines) {
+          cartsByPhone[ownerPhone] = { lines: previous.lines, couponCode: previous.couponCode ?? null };
+        }
+        const active = ownerPhone ? cartsByPhone[ownerPhone] : undefined;
+        return { ...current, cartsByPhone, ...active };
+      },
+    }
   )
 );
+
+useAuth.subscribe(({ user }) => {
+  const ownerPhone = cartOwner(user);
+  const current = useCart.getState();
+  if (current.ownerPhone === ownerPhone) return;
+
+  const cartsByPhone = savedCarts(current);
+  const active = ownerPhone ? cartsByPhone[ownerPhone] : undefined;
+  useCart.setState({
+    ownerPhone,
+    cartsByPhone,
+    lines: active?.lines ?? [],
+    couponCode: active?.couponCode ?? null,
+  });
+});
 
 export function useCartCount(): number {
   const lines = useCart((s) => s.lines);
@@ -152,66 +255,6 @@ export const useRecent = create<RecentState>()(
         })),
     }),
     { name: "nf-recent" }
-  )
-);
-
-/* ------------------------------------------------------------------ */
-/* Auth / user store                                                   */
-/* ------------------------------------------------------------------ */
-
-import type { UserProfile, Address, BuyerInfo } from "@/lib/types";
-
-interface AuthState {
-  user: UserProfile | null;
-  addresses: Address[];
-  /** buyer info saved after each successful checkout, keyed by the
-      (normalized) buyer phone so returning customers are asked once */
-  buyerInfoByPhone: Record<string, BuyerInfo>;
-  login: (user: UserProfile) => void;
-  logout: () => void;
-  updateUser: (patch: Partial<UserProfile>) => void;
-  addAddress: (address: Address) => void;
-  updateAddress: (address: Address) => void;
-  removeAddress: (id: string) => void;
-  setDefaultAddress: (id: string) => void;
-  saveBuyerInfo: (phone: string, info: BuyerInfo) => void;
-}
-
-export const useAuth = create<AuthState>()(
-  persist(
-    (set) => ({
-      user: null,
-      addresses: [],
-      buyerInfoByPhone: {},
-      login: (user) => set({ user }),
-      logout: () => set({ user: null }),
-      updateUser: (patch) =>
-        set((state) => ({
-          user: state.user ? { ...state.user, ...patch } : null,
-        })),
-      addAddress: (address) =>
-        set((state) => ({
-          addresses: [...state.addresses, address],
-        })),
-      updateAddress: (address) =>
-        set((state) => ({
-          addresses: state.addresses.map((a) => (a.id === address.id ? address : a)),
-        })),
-      removeAddress: (id) =>
-        set((state) => ({ addresses: state.addresses.filter((a) => a.id !== id) })),
-      setDefaultAddress: (id) =>
-        set((state) => ({
-          addresses: state.addresses.map((a) => ({
-            ...a,
-            isDefault: a.id === id,
-          })),
-        })),
-      saveBuyerInfo: (phone, info) =>
-        set((state) => ({
-          buyerInfoByPhone: { ...state.buyerInfoByPhone, [phone]: info },
-        })),
-    }),
-    { name: "nf-auth" }
   )
 );
 
