@@ -51,8 +51,8 @@ export function ProductDetailPage() {
     return (
       <div className="max-w-7xl mx-auto px-4 py-16">
         <EmptyState
-          title="محصول یافت نشد"
-          description="این محصول ممکن است حذف شده یا آدرس اشتباه باشد."
+          title="این محصول پیدا نشد"
+          description="نام ماده را در فروشگاه جست‌وجو کنید یا محصولات مشابه را ببینید."
         />
         <div className="text-center">
           <button
@@ -666,7 +666,7 @@ function ProductDetailBody({ product }: { product: Product }) {
                       </div>
                     </div>
                     <p className="text-[11.5px] sm:text-[12px] text-navy-500 leading-6 rounded-xl bg-amber-50 border border-amber-100 p-3 sm:p-3.5">
-                      پیش از استفاده، مشخصات فنی دقیق محصول را از کارشناسان فروش استعلام کنید.
+                      برای اطمینان از سازگاری ماده با فرمولتان، پیش از مصرف با کارشناسان ما مشورت کنید.
                     </p>
                   </div>
                 )}
@@ -788,7 +788,7 @@ function ProductDetailBody({ product }: { product: Product }) {
                       </a>
                     ))}
                     <p className="text-[11.5px] sm:text-[12px] text-navy-400 leading-6 pt-1">
-                      برای دریافت نسخه رسمی مهر و امضاشده مدارک فنی، از طریق صفحه تماس درخواست دهید.
+                      برای دریافت مدارک فنی مهر و امضاشده، از صفحهٔ «تماس با ما» درخواست بدهید.
                     </p>
                   </div>
                 )}
@@ -818,7 +818,7 @@ function ProductDetailBody({ product }: { product: Product }) {
       {recent.length > 0 && (
         <section className="mt-10 sm:mt-12 md:mt-16">
           <h2 className="text-lg sm:text-xl font-extrabold text-navy-900 mb-4 sm:mb-6">
-            بازدیدهای اخیر شما
+            محصولاتی که اخیراً دیده‌اید
           </h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-5">
             {recent

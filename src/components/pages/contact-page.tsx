@@ -86,16 +86,16 @@ export function ContactPage() {
 
   function validate(): boolean {
     const next: FieldErrors = {};
-    if (!form.name.trim()) next.name = "نام و نام خانوادگی الزامی است.";
+    if (!form.name.trim()) next.name = "نام و نام خانوادگی‌تان را بنویسید.";
     if (!form.phone.trim()) {
-      next.phone = "شماره موبایل الزامی است.";
+      next.phone = "شمارهٔ موبایلتان را وارد کنید.";
     } else if (!isValidIranPhone(form.phone)) {
-      next.phone = "شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹)";
+      next.phone = "شمارهٔ موبایل را با ۰۹ و در ۱۱ رقم وارد کنید.";
     }
     if (form.email.trim() && !EMAIL_REGEX.test(form.email.trim())) {
-      next.email = "ایمیل معتبر نیست.";
+      next.email = "نشانی ایمیل را بررسی کنید.";
     }
-    if (!form.message.trim()) next.message = "متن پیام الزامی است.";
+    if (!form.message.trim()) next.message = "درخواست یا پرسشتان را بنویسید.";
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -121,15 +121,15 @@ export function ContactPage() {
       if (data.ok) {
         setStatus({
           type: "success",
-          text: data.message ?? "پیام شما با موفقیت ارسال شد؛ کارشناسان ما در اولین فرصت با شما تماس می‌گیرند.",
+          text: data.message ?? "پیام شما را دریافت کردیم. کارشناسان ما تا یک روز کاری با شما تماس می‌گیرند.",
         });
         setForm(EMPTY_FORM);
         setErrors({});
       } else {
-        setStatus({ type: "error", text: data.error ?? "ارسال پیام ناموفق بود؛ لطفاً مجدداً تلاش کنید." });
+        setStatus({ type: "error", text: data.error ?? "پیام ارسال نشد. لطفاً دوباره تلاش کنید." });
       }
     } catch {
-      setStatus({ type: "error", text: "خطای شبکه — در برقراری ارتباط با سرور مشکلی پیش آمد. لطفاً دوباره تلاش کنید." });
+      setStatus({ type: "error", text: "پیام ارسال نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید." });
     } finally {
       setSending(false);
     }
@@ -144,8 +144,7 @@ export function ContactPage() {
         <div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-navy-900">تماس با نوتروفام</h1>
           <p className="mt-2 text-navy-500 text-[13px] md:text-sm leading-8 max-w-2xl">
-            برای استعلام قیمت، مشاوره فنی فرمولاسیون یا پیگیری سفارش‌ها با ما در ارتباط باشید؛ تیم
-            فروش و پشتیبانی نوتروفام در روزهای کاری پاسخ‌گوی شماست.
+            قیمت یک ماده را می‌خواهید یا برای انتخاب آن به راهنمایی نیاز دارید؟ پیام بفرستید یا با تیم فروش و پشتیبانی تماس بگیرید.
           </p>
         </div>
 
@@ -157,9 +156,9 @@ export function ContactPage() {
             noValidate
             className="rounded-2xl border border-border bg-white card-shadow p-5 md:p-6"
           >
-            <h2 className="text-lg font-extrabold text-navy-900">فرم تماس</h2>
+            <h2 className="text-lg font-extrabold text-navy-900">برای ما پیام بفرستید</h2>
             <p className="mt-1.5 text-[12px] text-navy-500 leading-7">
-              پیام خود را ثبت کنید؛ کارشناسان ما حداکثر طی یک روز کاری پاسخ می‌دهند.
+              کارشناسان ما تا یک روز کاری به شما پاسخ می‌دهند.
             </p>
 
             <div className="mt-5 grid sm:grid-cols-2 gap-4">
@@ -245,7 +244,7 @@ export function ContactPage() {
                   rows={5}
                   value={form.message}
                   onChange={(e) => update("message")(e.target.value)}
-                  placeholder="درخواست یا سوال خود را با ذکر جزئیات بنویسید؛ مثلاً نام ماده، مقدار موردنیاز و کاربرد آن."
+                  placeholder="نام ماده، مقدار مورد نیاز و کاربردش را بنویسید. برای پیگیری خرید، کد سفارش را هم وارد کنید."
                   className={cn(
                     "w-full rounded-xl border border-input bg-white px-3.5 py-3 text-sm text-navy-900 leading-7 placeholder:text-navy-300 focus:outline-none focus:ring-2 focus:ring-brand-500/40 transition-colors resize-y",
                     errors.message && "border-rose-400"
@@ -278,7 +277,7 @@ export function ContactPage() {
               {sending ? (
                 <>
                   <Loader2 className="size-4 animate-spin" aria-hidden />
-                  در حال ارسال...
+                  در حال ارسال…
                 </>
               ) : (
                 <>
@@ -364,7 +363,7 @@ export function ContactPage() {
             >
               <h3 className="text-[15px] font-extrabold text-navy-900 mb-1">تیم فروش</h3>
               <p className="text-[12px] text-navy-500 leading-7 mb-3">
-                برای موضوعات تخصصی می‌توانید مستقیماً با کارشناس مربوطه تماس بگیرید.
+                برای مشاوره، با کارشناس حوزهٔ کاری خودتان تماس بگیرید.
               </p>
               <div className="space-y-2.5">
                 {SALES_TEAM.map((m) => (

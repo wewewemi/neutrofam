@@ -30,7 +30,7 @@ export function BottomNav() {
     },
     {
       href: "/formulations",
-      label: "فرمولاسازی",
+      label: "فرمول‌سازی",
       icon: FlaskConical,
       active: isActivePath(route.path, "/formulations"),
     },

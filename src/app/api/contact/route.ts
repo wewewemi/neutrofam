@@ -7,7 +7,7 @@ export async function POST(req: NextRequest) {
     const { name, phone, email, subject, message } = await req.json();
     if (!name || !phone || !subject || !message) {
       return NextResponse.json(
-        { ok: false, error: "نام، شماره تماس، موضوع و متن پیام الزامی است." },
+        { ok: false, error: "نام، شمارهٔ تماس، موضوع و متن پیام را وارد کنید." },
         { status: 400 }
       );
     }
@@ -16,10 +16,10 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({
       ok: true,
-      message: "پیام شما ثبت شد. کارشناسان ما در اولین فرصت تماس می‌گیرند.",
+      message: "پیام شما را دریافت کردیم. کارشناسان ما تا یک روز کاری با شما تماس می‌گیرند.",
     });
   } catch (err) {
     console.error("[contact:POST]", err);
-    return NextResponse.json({ ok: false, error: "خطا در ثبت پیام." }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "پیام ارسال نشد. لطفاً دوباره تلاش کنید." }, { status: 500 });
   }
 }

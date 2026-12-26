@@ -47,17 +47,17 @@ import { formatNumberFa, formatRelativeFa, toFa } from "@/lib/format";
 const HERO_SLIDES = [
   {
     image: "/images/content/hero-droplet.jpg",
-    title: "مواد اولیه مایع",
-    accent: "برای تولید مطمئن",
-    sub: "حلال‌ها و سورفکتانت‌های مناسب فرمول خود را بر اساس خلوص و مشخصات فنی انتخاب کنید.",
+    title: "حلال‌ها و سورفکتانت‌ها",
+    accent: "برای فرمول شما",
+    sub: "خلوص و کاربرد هر ماده را بررسی کنید و بسته‌بندی مناسب تولیدتان را انتخاب کنید.",
     href: "/products",
     cta: "مشاهده محصولات",
   },
   {
     image: "/images/content/hero-molecule.jpg",
-    title: "ساختار مولکولی",
-    accent: "و انتخاب ماده اولیه",
-    sub: "فرمول شیمیایی، شماره CAS و مشخصات فنی مواد اولیه را پیش از خرید بررسی کنید.",
+    title: "مادهٔ مورد نیازتان را",
+    accent: "با شمارهٔ CAS پیدا کنید",
+    sub: "نام ماده یا شمارهٔ CAS را جست‌وجو کنید و مشخصات فنی آن را پیش از خرید ببینید.",
     href: "/products?category=raw-materials",
     cta: "مشاهده مواد اولیه",
   },
@@ -65,7 +65,7 @@ const HERO_SLIDES = [
     image: "/images/content/hero-laboratory.jpg",
     title: "مواد شیمیایی صنعتی",
     accent: "از آزمایشگاه تا تولید",
-    sub: "برای آزمایش و تولید، مواد شیمیایی را با توجه به گرید و کاربردشان انتخاب کنید.",
+    sub: "گرید و کاربرد هر ماده را ببینید تا انتخابتان با نیاز آزمایشگاه یا خط تولیدتان هماهنگ باشد.",
     href: "/products?category=industrial",
     cta: "مشاهده دسته",
   },
@@ -73,7 +73,7 @@ const HERO_SLIDES = [
     image: "/images/content/hero-packaging.jpg",
     title: "مواد اولیه شوینده",
     accent: "در بسته‌بندی مناسب",
-    sub: "از بسته‌های کوچک تا گالن و بشکه، اندازهٔ مناسب برای خط تولیدتان را انتخاب کنید.",
+    sub: "قیمت بسته‌های مختلف را مقایسه کنید و به اندازهٔ نیازتان سفارش دهید.",
     href: "/products?category=detergent-ingredients",
     cta: "مشاهده دسته",
   },
@@ -219,7 +219,7 @@ export function CategoryGrid() {
         <SectionTitle
           eyebrow="دسته‌بندی‌های منتخب"
           title="دنبال چه ماده اولیه‌ای هستید؟"
-          description="از مواد پایه تا افزودنی‌های تخصصی، محصولات را بر اساس کاربرد صنعتی جستجو کنید."
+          description="دستهٔ مورد نظرتان را انتخاب کنید تا مواد اولیه و افزودنی‌های مرتبط را ببینید."
           action={
             <Link
               href="/categories"
@@ -288,7 +288,7 @@ export function BestsellersSection() {
     <ProductSection
       eyebrow="محبوب‌ترین‌ها"
       title="پرفروش‌ترین مواد اولیه"
-      description="موادی که تولیدکنندگان بیشترین سفارش را از نوتروفام ثبت می‌کنند."
+      description="مواد اولیه‌ای که تولیدکنندگان بیشتر سفارش می‌دهند."
       items={bestsellers}
       viewAllHref="/products"
     />
@@ -300,7 +300,7 @@ export function OffersSection() {
     <ProductSection
       eyebrow="پیشنهادهای ویژه"
       title="تخفیف‌های این هفته"
-      description="قیمت‌های ویژه برای سفارش‌های این هفته — تا پایان موجودی."
+      description="تخفیف‌های این هفته برای خرید مواد اولیه — تا پایان موجودی."
       items={specialOffers}
       viewAllHref="/products?offer=1"
       accent
@@ -320,8 +320,8 @@ export function FormulationsSection() {
       <div className="max-w-7xl mx-auto px-4 lg:px-6">
         <SectionTitle
           eyebrow="فرمول‌سازی"
-          title="محاسبه مواد اولیه برای تولید"
-          description="فرمول و مقدار تولید را انتخاب کنید تا وزن هر ماده و هزینه مواد اولیه را ببینید."
+          title="برای تولیدتان چقدر ماده لازم دارید؟"
+          description="فرمول را انتخاب کنید و مقدار تولید را بنویسید تا وزن هر ماده و هزینهٔ کل را ببینید."
           action={
             <Link href="/formulations" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-700 hover:text-brand-600">
               همه فرمول‌ها
@@ -330,11 +330,11 @@ export function FormulationsSection() {
           }
         />
         {error ? (
-          <p role="status" className="text-sm text-navy-600">دریافت فرمول‌ها ممکن نشد. دوباره تلاش کنید.</p>
+          <p role="status" className="text-sm text-navy-600">فهرست فرمول‌ها بارگذاری نشد. لطفاً صفحه را دوباره باز کنید.</p>
         ) : !items ? (
           <div className="skeleton-shimmer h-72 rounded-3xl" aria-label="در حال دریافت فرمول‌ها" />
         ) : items.length === 0 ? (
-          <p className="text-sm text-navy-600">هنوز فرمولی برای نمایش ثبت نشده است.</p>
+          <p className="text-sm text-navy-600">هنوز فرمولی برای سفارش آماده نیست.</p>
         ) : (
           <FormulationPreview items={items} />
         )}
@@ -432,7 +432,7 @@ function FormulationPreview({ items }: { items: FormulationView[] }) {
           <p className="text-xs text-navy-500">و {toFa(formula.ingredients.length - 3)} ماده دیگر</p>
         )}
         {estimate && estimate.rows.some((row) => row.kgPrice === null) && (
-          <p className="text-xs leading-6 text-amber-800">برای بعضی مواد، وزن معادل بسته مشخص نیست.</p>
+          <p className="text-xs leading-6 text-amber-800">وزن بعضی بسته‌ها مشخص نیست. برای جزئیات، واحد فروش هر ماده را بررسی کنید.</p>
         )}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
           <div>
@@ -466,23 +466,23 @@ export function WhyUsSection() {
   const items = [
     {
       icon: FlaskConical,
-      title: "تنوع تخصصی",
-      desc: "بیش از ۲۰۰ ماده اولیه در ۱۲ گروه کاری برای تمام نیازهای فرمولاسیون",
+      title: "انتخاب بر اساس کاربرد",
+      desc: "از حلال‌ها تا مواد نگهدارنده، مواد مورد نیازتان را بر اساس کاربرد پیدا کنید.",
     },
     {
       icon: ShieldCheck,
       title: "تضمین اصالت",
-      desc: "گواهی آنالیز (COA) و مدارک فنی هر محموله قابل استعلام است",
+      desc: "برای بررسی خلوص و کیفیت ماده، گواهی آنالیز هر محموله را از ما بخواهید.",
     },
     {
       icon: Truck,
-      title: "ارسال سریع سراسری",
-      desc: "از گالن ۴ لیتری تا تریلی مواد، با بهترین روش حمل ممکن",
+      title: "ارسال به سراسر ایران",
+      desc: "روش ارسال را با توجه به حجم سفارش و مقصدتان انتخاب کنید.",
     },
     {
       icon: Headset,
-      title: "پشتیبانی فنی واقعی",
-      desc: "مشاوره انتخاب مواد اولیه توسط کارشناسان فرمولاسیون، رایگان",
+      title: "مشاورهٔ فنی رایگان",
+      desc: "برای انتخاب مادهٔ سازگار با فرمولتان از کارشناسان ما کمک بگیرید.",
     },
   ];
   return (
@@ -491,8 +491,8 @@ export function WhyUsSection() {
         <SectionTitle
           align="center"
           eyebrow="چرا نوتروفام؟"
-          title="تجربه‌ای متفاوت از تأمین مواد شیمیایی"
-          description="ما فقط فروشنده نیستیم؛ همراه فنی خط تولید شما هستیم."
+          title="از انتخاب ماده تا تحویل سفارش"
+          description="برای انتخاب مواد اولیه، بررسی مدارک فنی و هماهنگی ارسال کنار شما هستیم."
         />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
           {items.map((item, i) => (
@@ -538,9 +538,7 @@ export function QualitySection() {
                 هر محموله با سند فنی و گواهی آنالیز ارسال می‌شود
               </h2>
               <p className="mt-4 text-navy-100/85 text-[14px] leading-8 max-w-lg">
-                پیش از تأمین هر ماده، نمونه‌ها در آزمایشگاه بررسی و مدارک SDS، TDS و COA
-                تهیه می‌شود. در صورت مغایرت فنی با مشخصات اعلام‌شده، امکان مرجوعی تا ۷ روز
-                وجود دارد. تیم HSE ما آماده پاسخ به استعلام‌های ایمنی کارخانه شماست.
+                نمونهٔ هر ماده را در آزمایشگاه بررسی می‌کنیم. برای دریافت مدارک فنی و راهنمای ایمنی با ما تماس بگیرید. اگر مشخصات ماده با سفارش شما مطابقت ندارد، تا ۷ روز پس از تحویل فرصت دارید درخواست مرجوعی بدهید.
               </p>
               <div className="mt-6 grid grid-cols-3 gap-3 max-w-md">
                 {[
@@ -604,7 +602,7 @@ export function BrandsSection() {
           align="center"
           eyebrow="تأمین از منابع معتبر"
           title="برندها و تولیدکنندگان همکار"
-          description="مواد اولیه نوتروفام از تولیدکنندگان معتبر داخلی و بین‌المللی تأمین می‌شود."
+          description="با تولیدکنندگان ایرانی و خارجی مواد اولیه آشنا شوید."
         />
       </div>
       <div className="relative overflow-hidden">
@@ -641,8 +639,8 @@ export function BlogSection() {
       <div className="max-w-7xl mx-auto px-4 lg:px-6">
         <SectionTitle
           eyebrow="مجله نوتروفام"
-          title="دانش فنی برای فرمولاتورها"
-          description="مقالات تخصصی درباره مواد اولیه، ایمنی و فرمولاسیون."
+          title="راهنمای انتخاب و استفاده از مواد اولیه"
+          description="دربارهٔ ترکیب مواد، نکات ایمنی و روش‌های بهبود فرمول‌ها بخوانید."
           action={
             <Link
               href="/blog"

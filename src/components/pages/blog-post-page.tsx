@@ -20,8 +20,8 @@ export function BlogPostPage() {
       <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 md:py-8">
         <EmptyState
           icon={<FileText className="size-9" />}
-          title="مقاله یافت نشد"
-          description="ممکن است آدرس اشتباه باشد."
+          title="این مقاله پیدا نشد"
+          description="به مجله برگردید و موضوع مورد علاقه‌تان را انتخاب کنید."
           action={
             <Link
               href="/blog"
@@ -167,7 +167,7 @@ export function BlogPostPage() {
             >
               <h2 className="text-lg font-extrabold text-navy-900 mb-4 flex items-center gap-2">
                 <span className="size-2 rounded-sm bg-brand-600" aria-hidden />
-                محصولات مرتبط با این مقاله
+                مواد اولیهٔ مرتبط با این مقاله
               </h2>
               <div className="grid grid-cols-2 gap-4">
                 {relatedProducts.map((product) => (

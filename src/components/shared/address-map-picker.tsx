@@ -316,7 +316,7 @@ export function AddressMapPicker({
         )}
         {status === "error" && (
           <span dir="rtl" role="alert" className="absolute right-2 top-2 rounded-lg bg-white px-2 py-1 text-xs text-rose-700">
-            آدرس پیدا نشد. دستی وارد کنید.
+            نشانی را پیدا نکردیم. آدرس را در فرم بنویسید.
           </span>
         )}
 

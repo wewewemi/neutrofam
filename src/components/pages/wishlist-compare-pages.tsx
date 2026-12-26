@@ -33,7 +33,7 @@ export function WishlistPage() {
         <div>
           <h1 className="text-2xl font-extrabold text-navy-900">علاقه‌مندی‌های من</h1>
           <p className="text-sm text-navy-500 mt-0.5">
-            {products.length > 0 ? `${formatNumberFa(products.length)} محصول ذخیره شده` : "لیست شما خالی است"}
+            {products.length > 0 ? `${formatNumberFa(products.length)} محصول ذخیره شده` : "علاقه‌مندی‌هایتان را اینجا ببینید"}
           </p>
         </div>
       </div>
@@ -41,7 +41,7 @@ export function WishlistPage() {
       {products.length === 0 ? (
         <EmptyState
           title="هنوز محصولی ذخیره نکرده‌اید"
-          description="روی آیکون قلب در کارت هر محصول بزنید تا در این لیست ذخیره شود."
+          description="برای ذخیرهٔ محصول، روی قلب کنار آن بزنید."
           icon={<Heart className="size-9" />}
           action={
             <Link

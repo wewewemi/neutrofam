@@ -54,7 +54,7 @@ export function AddressFormPage() {
         </button>
       </div>
       <p className="text-[12.5px] text-navy-500 leading-6 -mt-3 mb-5">
-        آدرس ذخیره‌شده در مرحله تسویه حساب به‌صورت یک انتخاب آماده نمایش داده می‌شود و لازم نیست هر بار تایپ شود.
+        این نشانی را ذخیره کنید تا در خریدهای بعدی بتوانید آن را انتخاب کنید.
       </p>
 
       <div className="rounded-2xl border border-border bg-white card-shadow p-5 md:p-6">
@@ -71,7 +71,7 @@ export function AddressFormPage() {
 
       <p className="flex items-center gap-1.5 text-[11px] text-navy-400 mt-4">
         <MapPin className="size-3.5 shrink-0 text-brand-600" />
-        پس از ذخیره، این آدرس در فهرست «آدرس‌های من» هم قابل مدیریت است.
+        برای تغییر نشانی یا انتخاب آدرس پیش‌فرض به بخش «آدرس‌ها» در حساب کاربری بروید.
       </p>
     </div>
   );

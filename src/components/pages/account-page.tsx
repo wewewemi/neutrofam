@@ -132,7 +132,7 @@ function OverviewTab({ history, wishlistCount }: {
     },
     {
       label: "علاقه‌مندی‌ها",
-      summary: wishlistCount ? `${formatNumberFa(wishlistCount)} محصول` : "لیست خالی است",
+      summary: wishlistCount ? `${formatNumberFa(wishlistCount)} محصول` : "محصولی ذخیره نشده",
       icon: Heart,
       href: "/account/wishlist",
     },
@@ -177,8 +177,8 @@ function WishlistTab({ products }: { products: NonNullable<ReturnType<typeof get
   if (products.length === 0) {
     return (
       <EmptyState
-        title="لیست علاقه‌مندی‌ها خالی است"
-        description="محصولات مورد علاقه خود را با آیکون قلب ذخیره کنید."
+        title="هنوز محصولی ذخیره نکرده‌اید"
+        description="برای ذخیرهٔ محصول، روی قلب کنار آن بزنید."
         icon={<Heart className="size-9" />}
         action={
           <Link href="/products" className="h-11 px-6 rounded-xl bg-brand-600 text-white font-bold text-sm flex items-center gap-2">
@@ -299,7 +299,7 @@ function ProfileTab({
             ذخیره تغییرات
           </button>
           <span role="status" className="flex items-center gap-1 text-xs font-bold text-brand-800">
-            {saved && <><Check className="size-4" aria-hidden /> تغییرات ذخیره شد</>}
+            {saved && <><Check className="size-4" aria-hidden /> اطلاعات شما ذخیره شد</>}
           </span>
         </div>
       </form>

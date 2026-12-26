@@ -18,14 +18,14 @@ import { categories } from "@/lib/data/reference";
 
 const TRUST_ITEMS = [
   { icon: ShieldCheck, title: "اصالت کالا", desc: "گواهی آنالیز (COA) برای تمام محموله‌ها" },
-  { icon: Truck, title: "ارسال سراسری", desc: "تیپاکس، پست و باربری تریلی" },
-  { icon: FileBadge, title: "مدارک فنی کامل", desc: "SDS و TDS قابل دانلود برای هر محصول" },
-  { icon: Headset, title: "مشاوره فنی رایگان", desc: "پاسخ کارشناسان در کمتر از یک روز کاری" },
+  { icon: Truck, title: "ارسال سراسری", desc: "ارسال با پست، تیپاکس یا باربری به انتخاب شما" },
+  { icon: FileBadge, title: "مدارک فنی کامل", desc: "برای دریافت برگه‌های ایمنی و فنی با ما تماس بگیرید." },
+  { icon: Headset, title: "مشاوره فنی رایگان", desc: "کارشناسان ما تا یک روز کاری به شما پاسخ می‌دهند." },
 ];
 
 const QUICK_LINKS = [
   { href: "/products", label: "فروشگاه" },
-  { href: "/formulations", label: "فرمولاسازی" },
+  { href: "/formulations", label: "فرمول‌سازی" },
   { href: "/contact", label: "تماس با ما" },
   { href: "/track-order", label: "پیگیری سفارش" },
   { href: "/blog", label: "مجله دانش فنی" },
@@ -93,7 +93,7 @@ export function Footer() {
 
         <div className="grid grid-cols-2 gap-x-4 gap-y-5 py-6 sm:gap-8 lg:grid-cols-[1.25fr_1fr_0.9fr] lg:py-10">
           <section className="col-span-2 border-b border-white/15 pb-5 sm:col-span-1 sm:border-0 sm:pb-0">
-            <h2 className="mb-2 text-sm font-bold text-white lg:mb-4">ارتباط با نوتروفام</h2>
+            <h2 className="mb-2 text-sm font-bold text-white lg:mb-4">راه‌های تماس با نوتروفام</h2>
             <address className="text-[13px] not-italic leading-6 text-navy-100">
               <div className="flex flex-wrap gap-x-5 sm:flex-col sm:items-start">
                 <a href="tel:+982191008877" className="flex min-h-11 items-center gap-2 hover:text-brand-300">

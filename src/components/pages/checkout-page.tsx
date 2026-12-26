@@ -119,7 +119,7 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
       <div className="max-w-3xl mx-auto px-4 py-10">
         <EmptyState
           title="سبد خرید خالی است"
-          description="برای تسویه حساب ابتدا محصولاتی به سبد اضافه کنید."
+          description="برای ثبت سفارش، ابتدا محصولی را از فروشگاه به سبدتان اضافه کنید."
           action={
             <button
               onClick={() => navigate("/products")}
@@ -148,9 +148,9 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
     setTimeout(() => {
       const dc = discountCodes.find((d) => d.code === code);
       if (!dc) {
-        setCouponMsg({ type: "error", text: "کد تخفیف نامعتبر است — چنین کدی وجود ندارد." });
+        setCouponMsg({ type: "error", text: "این کد را پیدا نکردیم. حروف و اعداد کد را بررسی کنید." });
       } else if (totals.subtotal < dc.minAmount) {
-        setCouponMsg({ type: "error", text: `این کد برای سفارش‌های بالای ${formatNumberFa(dc.minAmount)} تومان است.` });
+        setCouponMsg({ type: "error", text: `برای استفاده از این کد، مبلغ سبد باید دست‌کم ${formatNumberFa(dc.minAmount)} تومان باشد.` });
       } else {
         setCoupon(dc.code);
         setCouponMsg({ type: "success", text: `${dc.description} — اعمال شد.` });
@@ -162,9 +162,9 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
 
   const validate = (): boolean => {
     const errs: Partial<Record<keyof FormState, string>> = {};
-    if (!form.name.trim()) errs.name = "نام و نام خانوادگی الزامی است";
-    if (!isValidBuyerEmail(form.email)) errs.email = "ایمیل معتبر نیست";
-    if (!selectedAddress) errs.selectedAddressId = "آدرس تحویل انتخاب نشده است";
+    if (!form.name.trim()) errs.name = "نام و نام خانوادگی‌تان را بنویسید";
+    if (!isValidBuyerEmail(form.email)) errs.email = "نشانی ایمیل را بررسی کنید";
+    if (!selectedAddress) errs.selectedAddressId = "نشانی تحویل را انتخاب کنید";
     if (!form.shippingMethod) errs.shippingMethod = "روش ارسال را انتخاب کنید";
     if (!form.paymentMethod) errs.paymentMethod = "روش پرداخت را انتخاب کنید";
     setErrors(errs);
@@ -246,13 +246,13 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
     } catch {
       throw new Error(
         res.status >= 500
-          ? "سرور سفارش در دسترس نیست. لطفاً سرویس را ری‌استارت کنید و دوباره تلاش کنید."
-          : "پاسخ سرور نامعتبر است"
+          ? "سفارش ثبت نشد. لطفاً کمی بعد دوباره تلاش کنید."
+          : "لطفاً وضعیت سفارش را در بخش «سفارش‌های من» بررسی کنید."
       );
     }
 
     if (!res.ok || !data.ok || !data.order?.code) {
-      throw new Error(data.error || data.detail || "خطا در ثبت سفارش");
+      throw new Error(data.error || data.detail || "سفارش ثبت نشد. لطفاً دوباره تلاش کنید.");
     }
     return data.order;
   };
@@ -276,7 +276,7 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
 
     const items = buildItems();
     if (items.length === 0) {
-      setSubmitError("سبد خرید نامعتبر است — یکی از محصولات سبد پیدا نشد. سبد را بررسی کنید.");
+      setSubmitError("یکی از محصولات سبد در فروشگاه پیدا نشد. سبد خریدتان را بررسی کنید.");
       scrollToSubmitError();
       return;
     }
@@ -291,7 +291,7 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
       setGatewayPhase("confirming");
 
       let order: { code: string } | null = null;
-      let lastError = "خطا در ثبت سفارش";
+      let lastError = "سفارش ثبت نشد. لطفاً دوباره تلاش کنید.";
 
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
@@ -328,8 +328,8 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
       setGatewayOpen(false);
       navigate(`/order-success?code=${encodeURIComponent(order.code)}`);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "خطا در ارتباط با سرور";
-      setSubmitError(`ثبت سفارش انجام نشد: ${message}`);
+      const message = err instanceof Error ? err.message : "اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.";
+      setSubmitError(`${message}`);
       scrollToSubmitError();
     } finally {
       setSubmitting(false);
@@ -389,7 +389,7 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
                 اطلاعات خریدار
               </h2>
               <p className="text-[12px] text-navy-400 mb-4">
-                اطلاعات تماس برای هماهنگی ارسال سفارش
+                برای هماهنگی تحویل، اطلاعات تماس خود را وارد کنید.
               </p>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
@@ -424,7 +424,7 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
                   )}
                 </div>
                 <div>
-                  <label className="text-xs font-bold text-navy-600 mb-1.5 block">نام شرکت / کارخانه (اختیاری)</label>
+                  <label className="text-xs font-bold text-navy-600 mb-1.5 block">نام شرکت یا کارخانه (اختیاری)</label>
                   <input
                     value={form.companyName}
                     onChange={(e) => set("companyName", e.target.value)}
@@ -604,7 +604,7 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
                 )}
                 {couponCode && !totals.couponValid && (
                   <p className="text-[11px] text-rose-600 mt-2">
-                    کد فعلی برای مبلغ این سبد قابل اعمال نیست.
+                    مبلغ سبد برای استفاده از این کد کافی نیست.
                   </p>
                 )}
               </div>
@@ -645,7 +645,7 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
             <div className="hidden lg:block mt-5">{paymentButton}</div>
             <p className="flex items-center justify-center gap-1.5 text-[11px] text-navy-400 mt-3">
               <ShieldCheck className="size-3.5 text-brand-500" />
-              اطلاعات شما به صورت امن پردازش می‌شود
+              پیش از ثبت سفارش، نشانی و روش ارسال را بررسی کنید.
             </p>
           </div>
         </aside>

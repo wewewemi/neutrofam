@@ -287,7 +287,7 @@ export function ProductsPage() {
             {activeCat ? activeCat.name : filters.q ? `نتایج جستجو برای «${filters.q}»` : "فروشگاه محصولات"}
           </h1>
           <p className="text-sm text-navy-500 mt-1.5">
-            {ready ? filtered.length.toLocaleString("fa-IR") : "…"} محصول یافت شد
+            {ready ? filtered.length.toLocaleString("fa-IR") : "…"} محصول پیدا شد
             {activeBrand && ` از برند ${activeBrand.name}`}
           </p>
         </div>
@@ -341,7 +341,7 @@ export function ProductsPage() {
             onClick={() => navigate("/products", { replace: true })}
             className="text-[13px] font-bold text-navy-400 hover:text-rose-600 transition-colors underline underline-offset-4"
           >
-            حذف همه
+            پاک کردن فیلترها
           </button>
         </div>
       )}
@@ -370,8 +370,8 @@ export function ProductsPage() {
             </div>
           ) : (
             <EmptyState
-              title="محصولی با این فیلترها پیدا نشد"
-              description="فیلترها را تغییر دهید یا عبارت دیگری جستجو کنید."
+              title="محصولی مطابق انتخاب شما پیدا نشد"
+              description="یک فیلتر را بردارید یا نام دیگری را جست‌وجو کنید."
               icon={<PackageSearch className="size-9" />}
             />
           )}

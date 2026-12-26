@@ -46,7 +46,7 @@ export function FaqPage() {
           align="center"
           eyebrow="راهنمای خرید و پشتیبانی"
           title="سوالات متداول"
-          description="پاسخ پرتکرارترین سوال‌های شما درباره نحوه خرید، ارسال، مدارک فنی، پرداخت و خدمات نوتروفام در یک نگاه."
+          description="پاسخ پرسش‌هایتان دربارهٔ خرید، ارسال، پرداخت و دریافت مدارک فنی را اینجا پیدا کنید."
         />
 
         {/* Category filter chips */}
@@ -90,7 +90,7 @@ export function FaqPage() {
 
           {filtered.length === 0 ? (
             <p className="text-center text-[13px] text-navy-500 py-10">
-              سوالی در این دسته‌بندی یافت نشد.
+              برای دیدن پرسش‌های بیشتر، دستهٔ دیگری را انتخاب کنید.
             </p>
           ) : (
             <Accordion key={activeFilter} type="single" collapsible className="w-full">
@@ -122,11 +122,10 @@ export function FaqPage() {
         >
           <div className="relative max-w-xl mx-auto">
             <h2 className="text-lg md:text-xl font-extrabold text-navy-900">
-              پاسخ سوال خود را پیدا نکردید؟
+              پاسخ پرسشتان را پیدا نکردید؟
             </h2>
             <p className="mt-2 text-navy-500 text-[13px] leading-7">
-              تیم پشتیبانی و کارشناسان فنی نوتروفام آماده پاسخ‌گویی به پرسش‌های شما هستند؛ از طریق
-              صفحه تماس پیام بگذارید.
+              از صفحهٔ «تماس با ما» پیام بفرستید تا کارشناسان ما راهنمایی‌تان کنند.
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <Link

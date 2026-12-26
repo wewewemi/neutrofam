@@ -78,10 +78,10 @@ export function OrderSuccessPage() {
             <CircleCheck className="size-10" />
           </motion.div>
           <h1 className="relative text-xl md:text-2xl font-extrabold mt-4">
-            سفارش شما با موفقیت ثبت شد
+            سفارش شما ثبت شد
           </h1>
           <p className="relative text-brand-100 text-sm mt-2 leading-7">
-            جزئیات سفارش برای شما پیامک خواهد شد.
+            کد پیگیری را نگه دارید تا بتوانید وضعیت سفارش را بررسی کنید.
           </p>
         </div>
 
@@ -175,13 +175,13 @@ export function OrderSuccessPage() {
                 {code}
               </p>
               <p className="text-[12px] text-navy-500 mt-2 leading-6">
-                سفارش ثبت شد؛ جزئیات کامل به‌زودی در پیگیری سفارش در دسترس است.
+                برای دیدن جزئیات، با این کد به بخش «پیگیری سفارش» بروید.
               </p>
             </div>
           ) : (
             <EmptyState
-              title="کد سفارش یافت نشد"
-              description="ممکن است سفارش ثبت نشده باشد یا کد اشتباه باشد."
+              title="کد سفارش را پیدا نکردیم"
+              description="کد را بررسی کنید یا از بخش «سفارش‌های من» وضعیت سفارش را ببینید."
               icon={<PackageSearch className="size-9" />}
             />
           )}
@@ -257,7 +257,7 @@ export function TrackOrderPage() {
         </span>
         <h1 className="text-2xl font-extrabold text-navy-900">پیگیری سفارش</h1>
         <p className="text-sm text-navy-500 mt-2 leading-7">
-          با وارد کردن کد سفارش و/یا شماره موبایل، وضعیت سفارش خود را مشاهده کنید.
+          کد سفارش یا شمارهٔ موبایلی را که با آن خرید کرده‌اید وارد کنید.
         </p>
       </div>
 
@@ -299,8 +299,8 @@ export function TrackOrderPage() {
         <div className="mt-6 space-y-4">
           {orders.length === 0 ? (
             <EmptyState
-              title="سفارشی یافت نشد"
-              description="کد سفارش یا شماره موبایل را بررسی کنید."
+              title="سفارشی با این مشخصات پیدا نشد"
+              description="کد سفارش یا شمارهٔ موبایلتان را بررسی کنید و دوباره جست‌وجو کنید."
               icon={<PackageSearch className="size-9" />}
             />
           ) : (

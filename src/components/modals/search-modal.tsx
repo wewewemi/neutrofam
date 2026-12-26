@@ -97,7 +97,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
               }
               if (e.key === "Escape") onClose();
             }}
-            placeholder="نام محصول، فرمول یا شماره CAS را بنویسید…"
+            placeholder="نام ماده، فرمول یا شمارهٔ CAS…"
             className="flex-1 h-9 text-base font-semibold text-navy-900 placeholder:text-navy-300 placeholder:font-normal focus:outline-none bg-transparent"
             aria-label="عبارت جستجو"
           />
@@ -160,9 +160,9 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
             ) : (
               <div className="py-14 text-center">
                 <PackageSearch className="size-12 text-navy-200 mx-auto mb-3" />
-                <p className="font-bold text-navy-700">نتیجه‌ای یافت نشد</p>
+                <p className="font-bold text-navy-700">محصولی با این نام پیدا نشد</p>
                 <p className="text-sm text-navy-400 mt-1">
-                  عبارت دیگری را امتحان کنید یا از دسته‌بندی‌ها جستجو کنید.
+                  نام دیگری را امتحان کنید یا شمارهٔ CAS ماده را بنویسید.
                 </p>
               </div>
             )
@@ -172,7 +172,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
               <div>
                 <p className="flex items-center gap-1.5 text-xs font-bold text-navy-400 mb-2.5">
                   <TrendingUp className="size-3.5 text-brand-500" />
-                  جستجوهای پرطرفدار
+                  جست‌وجوهای پرطرفدار
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {popularSearches.map((t) => (
@@ -191,7 +191,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                 <div>
                   <p className="flex items-center gap-1.5 text-xs font-bold text-navy-400 mb-2.5">
                     <Clock className="size-3.5 text-navy-300" />
-                    جستجوهای اخیر
+                    جست‌وجوهای اخیر
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {recent.map((t) => (

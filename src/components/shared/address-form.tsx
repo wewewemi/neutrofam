@@ -69,10 +69,10 @@ export function AddressFormCard({
     const errs: Partial<Record<keyof AddressFormValues, string>> = {};
     if (!form.province) errs.province = "استان را انتخاب کنید";
     if (!form.city.trim()) errs.city = "شهر را وارد کنید";
-    if (!form.fullAddress.trim()) errs.fullAddress = "آدرس کامل الزامی است";
-    if (!form.postalCode.trim()) errs.postalCode = "کد پستی الزامی است";
-    else if (!isValidPostalCode(form.postalCode)) errs.postalCode = "کد پستی باید ۱۰ رقم باشد";
-    if (!form.plate.trim()) errs.plate = "پلاک الزامی است";
+    if (!form.fullAddress.trim()) errs.fullAddress = "نشانی کامل را بنویسید";
+    if (!form.postalCode.trim()) errs.postalCode = "کد پستی را وارد کنید";
+    else if (!isValidPostalCode(form.postalCode)) errs.postalCode = "کد پستی ۱۰ رقمی را وارد کنید";
+    if (!form.plate.trim()) errs.plate = "شمارهٔ پلاک را وارد کنید";
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
@@ -169,7 +169,7 @@ export function AddressFormCard({
             "w-full rounded-xl border px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/40 resize-y",
             errors.fullAddress ? "border-rose-400" : "border-input"
           )}
-          placeholder="محله، خیابان، کوچه و نشانی دقیق"
+          placeholder="نام خیابان، کوچه و نشانی دقیق"
         />
         {errors.fullAddress && <p className="text-[11px] text-rose-600 mt-1">{errors.fullAddress}</p>}
       </div>

@@ -80,7 +80,7 @@ export function normalizeQtyKg(v: unknown): number | null {
 export function validateRequestedKg(v: unknown): string | null {
   const n = typeof v === "string" ? Number(v) : (v as number);
   if (typeof n !== "number" || !Number.isFinite(n) || n <= 0) {
-    return "مقدار موردنظر باید یک عدد مثبت باشد.";
+    return "عدد بزرگ‌تر از صفر وارد کنید.";
   }
   if (n < MIN_QTY_KG) {
     return "حداقل مقدار مجاز ۱ گرم است.";
@@ -90,7 +90,7 @@ export function validateRequestedKg(v: unknown): string | null {
   }
   const grams = Math.round(n * GRAMS_PER_KG);
   if (Math.abs(n - grams / GRAMS_PER_KG) > 1e-9) {
-    return "دقت مجاز حداکثر ۱ گرم است (مثال: ۲٫۵ یا ۰٫۲۵ کیلوگرم).";
+    return "مقدار را تا سه رقم اعشار بنویسید. برای نمونه، ۲٫۵ یا ۰٫۲۵ کیلوگرم.";
   }
   return null;
 }

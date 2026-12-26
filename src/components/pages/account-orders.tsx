@@ -91,8 +91,8 @@ export function OrdersTab({
   if (error) {
     return (
       <EmptyState
-        title="دریافت سفارش‌ها ممکن نشد"
-        description="دوباره تلاش کنید."
+        title="سفارش‌ها بارگذاری نشدند"
+        description="اتصال اینترنت را بررسی کنید و دوباره تلاش کنید."
         icon={<PackageSearch className="size-9" />}
         action={
           <button type="button" onClick={retry} className="rounded-xl bg-brand-700 px-5 py-3 text-sm font-bold text-white">
@@ -116,7 +116,7 @@ export function OrdersTab({
     return (
       <EmptyState
         title="هنوز سفارشی ثبت نکرده‌اید"
-        description="پس از ثبت سفارش، جزئیات آن در این بخش نمایش داده می‌شود."
+        description="پس از اولین خرید، جزئیات سفارش و وضعیت ارسال را اینجا می‌بینید."
         icon={<PackageSearch className="size-9" />}
         action={
           <Link href="/products" className="flex h-11 items-center gap-2 rounded-xl bg-brand-700 px-6 text-sm font-bold text-white">
@@ -277,7 +277,7 @@ function OrderDetails({ order }: { order: SavedOrder }) {
                 </li>
               ))}
             </ul>
-          ) : <p className="text-sm text-navy-600">جزئیات اقلام این سفارش در دسترس نیست.</p>}
+          ) : <p className="text-sm text-navy-600">فهرست کالاهای این سفارش در دسترس نیست.</p>}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

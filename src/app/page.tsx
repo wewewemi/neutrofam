@@ -130,8 +130,8 @@ export default function Page() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16">
         <EmptyState
-          title="صفحه مورد نظر پیدا نشد"
-          description="ممکن است آدرس تغییر کرده باشد. از منوی بالا مسیر خود را انتخاب کنید."
+          title="این صفحه پیدا نشد"
+          description="از منوی سایت بخش مورد نظرتان را انتخاب کنید یا به صفحهٔ اصلی برگردید."
         />
         <div className="flex justify-center">
           <button

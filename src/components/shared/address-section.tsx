@@ -56,14 +56,14 @@ export function AddressSection({ selection }: { selection?: AddressSelection }) 
       </div>
       {selection?.error && (
         <p className="mb-4 text-xs font-bold text-rose-600" data-checkout-error>
-          {selection.error} — برای ادامه، یکی از آدرس‌ها را انتخاب کنید یا آدرس جدید اضافه کنید.
+          {selection.error}
         </p>
       )}
 
       {addresses.length === 0 ? (
         <div className="rounded-xl border border-dashed border-navy-200 bg-navy-50/50 px-4 py-8 text-center">
           <MapPin className="mx-auto size-8 text-navy-300" />
-          <p className="mt-2.5 text-sm font-bold text-navy-700">هنوز آدرسی ثبت نشده است</p>
+          <p className="mt-2.5 text-sm font-bold text-navy-700">برای تحویل سفارش، یک آدرس اضافه کنید.</p>
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">

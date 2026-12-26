@@ -77,7 +77,7 @@ function HeaderSearch() {
             onChange={(e) => setQ(e.target.value)}
             onFocus={() => setFocused(true)}
             onBlur={() => setTimeout(() => setFocused(false), 180)}
-            placeholder="جستجوی محصول، فرمول شیمیایی یا شماره CAS…"
+            placeholder="نام ماده، فرمول شیمیایی یا شمارهٔ CAS…"
             className="w-full h-11 pr-11 pl-16 rounded-2xl border border-input bg-navy-50/60 text-sm text-navy-900 placeholder:text-navy-300 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 focus:bg-white transition-all"
             aria-label="جستجوی محصولات"
           />
@@ -127,7 +127,7 @@ function HeaderSearch() {
           ) : (
             recent.length > 0 && (
               <div className="p-3">
-                <p className="text-xs font-bold text-navy-400 mb-2 px-1">جستجوهای اخیر</p>
+                <p className="text-xs font-bold text-navy-400 mb-2 px-1">جست‌وجوهای اخیر</p>
                 <div className="flex flex-wrap gap-1.5">
                   {recent.map((r) => (
                     <button
@@ -272,7 +272,7 @@ function MegaMenu() {
                 <p className="text-xs font-bold text-navy-400 mb-3">محصولات منتخب</p>
                 <div className="min-h-[179px] space-y-2.5">
                   {featured.length === 0 && (
-                    <p className="text-xs text-navy-600">در این دسته هنوز محصولی ثبت نشده است.</p>
+                    <p className="text-xs text-navy-600">برای دیدن محصولات، دستهٔ دیگری را انتخاب کنید.</p>
                   )}
                   {featured.map((p) => (
                     <Link key={p.id} onClick={closeMenu} href={`/product/${p.slug}`} className="flex items-center gap-3 group">
@@ -306,7 +306,7 @@ function MegaMenu() {
               </div>
             </div>
             <div className="bg-navy-900 px-6 py-3 text-xs text-navy-200">
-              برای دیدن محصولات منتخب هر دسته، نشانگر را روی نام آن ببرید.
+              نشانگر را روی دسته ببرید تا محصولات منتخب را ببینید. برای دیدن همهٔ محصولات، روی دسته بزنید.
             </div>
           </div>
         </div>
@@ -322,7 +322,7 @@ function MegaMenu() {
 const navLinks = [
   { href: "/", label: "خانه", icon: Home },
   { href: "/products", label: "محصولات", icon: Search, mega: true },
-  { href: "/formulations", label: "فرمولاسازی", icon: FlaskConical },
+  { href: "/formulations", label: "فرمول‌سازی", icon: FlaskConical },
   { href: "/categories", label: "دسته‌بندی‌ها", icon: LayoutGrid },
   { href: "/blog", label: "مجله نوتروفام", icon: BookOpen },
   { href: "/about", label: "درباره ما", icon: Info },

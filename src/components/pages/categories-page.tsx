@@ -36,7 +36,7 @@ export function CategoriesPage() {
           <div>
             <h1 className="text-lg font-extrabold sm:text-2xl md:text-3xl">دسته‌بندی محصولات</h1>
             <p className="mt-1 whitespace-nowrap text-xs leading-6 text-navy-200 sm:mt-2 sm:text-sm">
-              مواد اولیه در {formatNumberFa(categories.length)} گروه تخصصی
+              مواد اولیه را در {formatNumberFa(categories.length)} گروه ببینید
             </p>
           </div>
         </div>
@@ -46,7 +46,7 @@ export function CategoriesPage() {
       <SectionTitle
         eyebrow="گروه‌های اصلی"
         title="دسته‌بندی‌های پرکاربرد"
-        description="پرتقاضاترین گروه‌های کاری برای تولیدکنندگان."
+        description="از پرکاربردترین مواد در خطوط تولید شروع کنید."
         className="mb-6"
       />
       <div className="mb-9 md:mb-12">
@@ -56,8 +56,8 @@ export function CategoriesPage() {
       {/* Others */}
       <SectionTitle
         eyebrow="گروه‌های تخصصی"
-        title="بقیه دسته‌بندی‌ها"
-        description="بر اساس نوع ماده و کاربرد فرمولاسیون."
+        title="سایر دسته‌بندی‌ها"
+        description="مواد را بر اساس نوع و کاربردشان در فرمول پیدا کنید."
         className="mb-6"
       />
       <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">

@@ -162,7 +162,7 @@ export async function POST(req: NextRequest) {
       items.length === 0
     ) {
       return NextResponse.json(
-        { ok: false, error: "اطلاعات سفارش ناقص است." },
+        { ok: false, error: "اطلاعات خریدار و نشانی تحویل را بررسی کنید." },
         { status: 400 }
       );
     }
@@ -233,7 +233,7 @@ export async function POST(req: NextRequest) {
         ok: false,
         error: isUnique
           ? "کد سفارش تکراری است. لطفاً دوباره تلاش کنید."
-          : "خطا در ثبت سفارش. اتصال پایگاه‌داده را بررسی کنید و دوباره تلاش کنید.",
+          : "لطفاً وضعیت سفارش را در بخش «سفارش‌های من» بررسی کنید.",
         ...(process.env.NODE_ENV === "development" ? { detail: message } : {}),
       },
       { status: isUnique ? 409 : 500 }
@@ -250,7 +250,7 @@ export async function GET(req: NextRequest) {
 
     if (!phone && !code) {
       return NextResponse.json(
-        { ok: false, error: "شماره موبایل یا کد سفارش الزامی است." },
+        { ok: false, error: "شمارهٔ موبایل یا کد سفارش را وارد کنید." },
         { status: 400 }
       );
     }
@@ -290,7 +290,7 @@ export async function GET(req: NextRequest) {
   } catch (err) {
     console.error("[orders:GET]", err);
     return NextResponse.json(
-      { ok: false, error: "خطا در جستجوی سفارش." },
+      { ok: false, error: "جست‌وجوی سفارش انجام نشد. لطفاً دوباره تلاش کنید." },
       { status: 500 }
     );
   }

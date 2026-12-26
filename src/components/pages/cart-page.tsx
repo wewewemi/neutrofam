@@ -79,7 +79,7 @@ export function CartPage() {
       <div className="max-w-3xl mx-auto px-4 py-10">
         <EmptyState
           title="سبد خرید شما خالی است"
-          description="مواد اولیه مورد نیاز خط تولید خود را از فروشگاه انتخاب کنید."
+          description="به فروشگاه بروید و بسته‌بندی و تعداد هر محصول را انتخاب کنید."
           action={
             <Link
               href="/products"
@@ -194,7 +194,7 @@ export function CartPage() {
                             : "bg-emerald-50 text-emerald-700"
                         )}>
                           {overStock
-                            ? `موجودی کافی نیست — موجود: ${formatKgFa(product.stockQty)} kg`
+                            ? `مقدار را کاهش دهید. موجودی: ${formatKgFa(product.stockQty)} کیلوگرم`
                             : `موجودی: ${formatKgFa(product.stockQty)} kg`}
                         </span>
                       </div>
@@ -330,7 +330,7 @@ export function CartPage() {
               )}
               <div>
                 <dt className="text-navy-500">هزینه ارسال</dt>
-                <dd className="text-[12px] font-bold text-navy-600">در مرحله بعد محاسبه می‌شود</dd>
+                <dd className="text-[12px] font-bold text-navy-600">پس از انتخاب روش ارسال</dd>
               </div>
               <div className="border-t border-dashed border-border pt-3">
                 <dt className="font-extrabold text-navy-900">مبلغ نهایی</dt>
@@ -353,7 +353,7 @@ export function CartPage() {
           <div className="rounded-2xl border border-border bg-white card-shadow p-5 space-y-3">
             <p className="flex items-start gap-2.5 text-[12px] text-navy-500 leading-6">
               <Truck className="size-4 text-brand-600 shrink-0 mt-0.5" />
-              سفارش‌های بالای ۵ میلیون تومان در تهران با پیک اکسپرس رایگان ارسال می‌شوند.
+              برای سفارش‌های بالای ۵ میلیون تومان در تهران، ارسال با پیک اکسپرس رایگان است.
             </p>
             <p className="flex items-start gap-2.5 text-[12px] text-navy-500 leading-6">
               <ShieldCheck className="size-4 text-brand-600 shrink-0 mt-0.5" />

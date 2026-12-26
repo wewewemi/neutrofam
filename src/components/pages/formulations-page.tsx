@@ -59,23 +59,23 @@ export function FormulationsPage() {
   const { items, error } = useFormulations();
 
   return (
-    <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 md:py-8">
-      <Breadcrumbs items={[{ label: "خانه", href: "/" }, { label: "فرمولاسازی سفارشی" }]} />
+    <div className="max-w-7xl mx-auto px-3 py-3 sm:px-4 sm:py-6 lg:px-6 md:py-8">
+      <div className="max-sm:[&>nav]:mb-3">
+        <Breadcrumbs items={[{ label: "خانه", href: "/" }, { label: "فرمول‌سازی" }]} />
+      </div>
 
       {/* Header */}
-      <div className="rounded-3xl border border-border bg-gradient-to-l from-brand-50 via-white to-white card-shadow p-6 md:p-8 mb-8">
-        <div className="flex items-start gap-4 flex-wrap">
-          <div className="size-14 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-600/25 shrink-0">
-            <FlaskConical className="size-7" />
+      <div className="rounded-3xl border border-border bg-gradient-to-l from-brand-50 via-white to-white card-shadow mb-4 p-4 sm:mb-8 sm:p-6 md:p-8">
+        <div className="flex items-center gap-3 sm:items-start sm:gap-4">
+          <div className="size-10 sm:size-14 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-600/25 shrink-0">
+            <FlaskConical className="size-5 sm:size-7" />
           </div>
-          <div className="flex-1 min-w-[240px]">
-            <h1 className="text-2xl md:text-3xl font-extrabold text-navy-900">
-              فرمولاسازی سفارشی
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-navy-900">
+              فرمول‌سازی
             </h1>
-            <p className="text-navy-500 leading-7 mt-2 max-w-2xl text-[15px]">
-              فرمول آماده را انتخاب کنید، مقدار تولید خود را وارد کنید (حتی اعشاری) و بلافاصله
-              مقدار دقیق هر ماده اولیه، درصد ترکیب و قیمت را ببینید؛ سپس کل
-              فرمولاسیون را به‌صورت اقلام مجزا به سبد خرید اضافه کنید.
+            <p className="text-navy-600 leading-6 mt-1 max-w-2xl text-[13px] sm:mt-2 sm:text-[15px] sm:leading-7">
+              فرمول را انتخاب کنید و مقدار تولید را بنویسید تا وزن و هزینهٔ هر ماده را ببینید.
             </p>
           </div>
         </div>
@@ -85,11 +85,11 @@ export function FormulationsPage() {
       {error ? (
         <EmptyState
           icon={<AlertTriangle className="size-8 text-rose-500" />}
-          title="خطا در دریافت فرمولاسیون‌ها"
-          description="اتصال سرور را بررسی کنید و صفحه را دوباره باز کنید."
+          title="فهرست فرمول‌ها بارگذاری نشد"
+          description="اتصال اینترنت را بررسی کنید و صفحه را دوباره باز کنید."
         />
       ) : items === null ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
             <div key={i} className="skeleton-shimmer h-64 rounded-2xl" />
           ))}
@@ -97,11 +97,11 @@ export function FormulationsPage() {
       ) : items.length === 0 ? (
         <EmptyState
           icon={<FlaskConical className="size-8 text-navy-300" />}
-          title="هنوز فرمولاسیونی ثبت نشده است"
-          description="برای مشاهده فرمول‌های آماده، بعداً دوباره سر بزنید."
+          title="هنوز فرمولی برای سفارش آماده نیست"
+          description="برای انتخاب مواد اولیه می‌توانید از فروشگاه دیدن کنید."
         />
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {items.map((f, idx) => (
             <motion.div
               key={f.id}
@@ -110,65 +110,66 @@ export function FormulationsPage() {
               transition={{ duration: 0.35, delay: idx * 0.05, ease: "easeOut" }}
               className="group flex flex-col rounded-2xl border border-border bg-white card-shadow hover:card-shadow-hover transition-shadow overflow-hidden"
             >
-              <div className="p-5 pb-4 border-b border-dashed border-border">
+              <div className="border-b border-dashed border-border p-4 sm:p-5 sm:pb-4">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="size-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center">
+                  <div className="hidden size-10 rounded-xl bg-brand-50 text-brand-700 sm:flex items-center justify-center">
                     <Beaker className="size-5" />
                   </div>
-                  <span className="text-[11px] font-bold text-navy-400 bg-navy-50 rounded-full px-2.5 py-1">
+                  <h2 className="min-w-0 font-extrabold leading-6 text-navy-900 [overflow-wrap:anywhere] sm:hidden">{f.name}</h2>
+                  <span className="shrink-0 rounded-full bg-navy-50 px-2.5 py-1 text-[11px] font-bold text-navy-600">
                     {toFaDigits(f.ingredients.length)} ماده اولیه
                   </span>
                 </div>
-                <h2 className="font-extrabold text-navy-900 mt-3 leading-7 group-hover:text-brand-700 transition-colors">
+                <h2 className="mt-3 hidden font-extrabold leading-7 text-navy-900 [overflow-wrap:anywhere] transition-colors group-hover:text-brand-700 sm:block">
                   {f.name}
                 </h2>
-                <p className="text-[13px] text-navy-500 leading-6 mt-1.5 line-clamp-2">
-                  {f.description || "بدون توضیحات"}
-                </p>
+                {f.description && (
+                  <p className="mt-1.5 line-clamp-2 text-[13px] leading-6 text-navy-600">{f.description}</p>
+                )}
               </div>
 
-              <div className="p-5 py-4 space-y-2 flex-1">
+              <div className="flex-1 space-y-3 px-4 py-3 sm:px-5 sm:py-4">
                 {/* top 3 ingredients with percent bars */}
                 {f.ingredients.slice(0, 3).map((ing) => (
                   <div key={ing.productId} className="flex items-center gap-2">
                     <span className="min-w-0 flex-1 text-[12px] font-bold text-navy-700">
-                      <span className="block truncate">{ing.productName}</span>
+                      <span className="block leading-5 [overflow-wrap:anywhere]">{ing.productName}</span>
                       <IngredientPackages productId={ing.productId} />
                     </span>
-                    <div className="w-16 h-1.5 rounded-full bg-navy-100 overflow-hidden shrink-0">
+                    <div className="hidden w-12 h-1.5 rounded-full bg-navy-100 overflow-hidden shrink-0 md:block xl:w-16">
                       <div
                         className="h-full rounded-full bg-brand-500"
                         style={{ width: `${Math.min(100, ing.percent)}%` }}
                       />
                     </div>
-                    <span className="text-[11px] font-extrabold text-brand-700 w-12 text-left" dir="ltr">
+                    <span className="shrink-0 rounded-lg bg-brand-50 px-2 py-1 text-xs font-extrabold text-brand-700 sm:bg-transparent sm:px-0" dir="ltr">
                       {toFaDigits(String(ing.percent).replace(".", "٫"))}٪
                     </span>
                   </div>
                 ))}
                 {f.ingredients.length > 3 && (
-                  <p className="text-[11px] text-navy-300 pt-1">
+                  <p className="text-xs text-navy-600">
                     و {toFaDigits(f.ingredients.length - 3)} ماده دیگر…
                   </p>
                 )}
               </div>
 
-              <div className="px-5 pb-5 flex items-center justify-between gap-3">
+              <div className="grid grid-cols-2 items-center gap-3 border-t border-border bg-navy-50/40 p-4 sm:px-5 xl:grid-cols-[1fr_1fr_auto]">
                 <div>
-                  <p className="text-[10.5px] text-navy-400">پایه فرمول</p>
+                  <p className="text-xs text-navy-600">پایه فرمول</p>
                   <p className="text-[13px] font-extrabold text-navy-800">
                     {formatWeightFa(f.baseTotalKg)}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10.5px] text-navy-400">برآورد هزینه پایه</p>
-                  <p className="text-[13px] font-extrabold text-brand-700">
+                  <p className="text-xs text-navy-600">برآورد هزینه پایه</p>
+                  <p className="text-[13px] font-extrabold text-brand-700 [overflow-wrap:anywhere]">
                     {f.baseBatchPrice !== null ? `${formatNumberFa(f.baseBatchPrice)} تومان` : "—"}
                   </p>
                 </div>
                 <button
                   onClick={() => navigate(`/formulations/${f.slug}`)}
-                  className="h-10 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-[13px] flex items-center gap-1.5 transition-colors active:scale-[0.97] shrink-0"
+                  className="col-span-2 flex h-11 items-center justify-center gap-1.5 rounded-xl bg-brand-700 px-4 text-sm font-bold text-white transition-colors hover:bg-brand-800 active:scale-[0.97] xl:col-span-1"
                 >
                   محاسبه
                   <ArrowLeft className="size-4" />
@@ -236,9 +237,9 @@ export function FormulationCalculatorPage() {
   const overLimit = requested !== null && requested > maxKg;
 
   const requestError = useMemo(() => {
-    if (overLimit && maxKg > 0) return "مقدار تولید را تا سقف مجاز کاهش دهید.";
+    if (overLimit && maxKg > 0) return "برای این سفارش، مقدار تولید را کمتر کنید.";
     if (!touched) return null;
-    if (requested === null) return "مقدار موردنظر را وارد کنید (عدد بزرگ‌تر از صفر).";
+    if (requested === null) return "مقدار تولید را با عددی بزرگ‌تر از صفر وارد کنید.";
     return validateRequestedKg(requested);
   }, [requested, touched, overLimit, maxKg]);
 
@@ -284,14 +285,14 @@ export function FormulationCalculatorPage() {
       <div className="max-w-3xl mx-auto px-4 py-16">
         <EmptyState
           icon={<FlaskConical className="size-8 text-navy-300" />}
-          title="فرمولاسیون پیدا نشد"
-          description="ممکن است این فرمول حذف شده یا غیرفعال شده باشد."
+          title="این فرمول پیدا نشد"
+          description="از فهرست فرمول‌ها گزینهٔ دیگری را انتخاب کنید."
           action={
             <Link
               href="/formulations"
               className="h-11 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm flex items-center justify-center gap-2"
             >
-              فهرست فرمولاسیون‌ها
+              فهرست فرمول‌ها
               <ArrowLeft className="size-4" />
             </Link>
           }
@@ -341,7 +342,7 @@ export function FormulationCalculatorPage() {
         <Breadcrumbs
           items={[
             { label: "خانه", href: "/" },
-            { label: "فرمولاسازی سفارشی", href: "/formulations" },
+            { label: "فرمول‌سازی", href: "/formulations" },
             { label: data.name },
           ]}
         />
@@ -360,7 +361,7 @@ export function FormulationCalculatorPage() {
             </p>
 
             <div className="mt-2 space-y-1 sm:mt-4 sm:space-y-2">
-              <label className="block text-[12px] font-bold text-navy-600">مقدار موردنظر تولید</label>
+              <label className="block text-[12px] font-bold text-navy-600">مقدار تولید به کیلوگرم</label>
               <KgQtyInput
                 className="w-full md:w-auto"
                 value={qtyInput}
@@ -381,7 +382,7 @@ export function FormulationCalculatorPage() {
                 error={!!requestError}
               />
               {maxKg === 0 && (
-                <p className="text-xs font-medium text-navy-600">در حال حاضر امکان سفارش این فرمول وجود ندارد.</p>
+                <p className="text-xs font-medium text-navy-600">فعلاً نمی‌توانید این فرمول را سفارش دهید.</p>
               )}
               {requestError && (
                 <p className="text-[11.5px] font-bold text-rose-600 flex items-center gap-1">
@@ -415,13 +416,13 @@ export function FormulationCalculatorPage() {
             ) : (
               <div className="mt-4 rounded-xl border border-dashed border-border p-4 text-[12px] text-navy-400 leading-6 flex items-start gap-2">
                 <Info className="size-4 shrink-0 mt-0.5" />
-                برای دیدن مقادیر و قیمت، مقدار تولید را وارد کنید.
+                با وارد کردن مقدار تولید، وزن و هزینهٔ هر ماده را می‌بینید.
               </div>
             )}
 
             {missingWeight && (
               <p className="mt-3 text-xs leading-6 text-amber-800" role="status">
-                وزن معادل بسته برای بعضی مواد مشخص نیست. برای سفارش، واحد فروش را بررسی کنید.
+                وزن بعضی بسته‌ها مشخص نیست. پیش از سفارش، واحد فروش هر ماده را بررسی کنید.
               </p>
             )}
 
@@ -431,11 +432,11 @@ export function FormulationCalculatorPage() {
           <div className="order-last rounded-2xl border border-border bg-white card-shadow p-5 space-y-3 lg:order-none">
             <p className="flex items-start gap-2.5 text-[12px] text-navy-500 leading-6">
               <Package className="size-4 text-brand-600 shrink-0 mt-0.5" />
-              بسته‌بندی‌های هر کالا زیر نام آن آمده‌اند. هزینه مواد بر اساس وزن موردنیاز فرمول محاسبه می‌شود.
+              بسته‌بندی‌ها را زیر نام هر ماده می‌بینید. هزینه بر اساس وزن مورد نیاز شما محاسبه می‌شود.
             </p>
             <p className="flex items-start gap-2.5 text-[12px] text-navy-500 leading-6">
               <CheckCircle2 className="size-4 text-brand-600 shrink-0 mt-0.5" />
-              درصدها همیشه ثابت‌اند و مستقل از مقدار تولید محاسبه می‌شوند؛ مجموع مواد دقیقاً برابر مقدار سفارش شماست.
+              با تغییر مقدار تولید، نسبت مواد ثابت می‌ماند و وزن هر ماده متناسب با سفارش شما تغییر می‌کند.
             </p>
           </div>
         </aside>

@@ -48,7 +48,7 @@ export function BlogPage() {
             مجله نوتروفام
           </h1>
           <p className="text-navy-200 text-[13px] md:text-sm leading-7 mt-2 max-w-2xl">
-            دانش فنی مواد اولیه، ایمنی و فرمولاسیون برای فرمولاتورها و تولیدکنندگان
+            راهنمای انتخاب مواد اولیه، نکات ایمنی و تجربه‌های کاربردی فرمول‌سازی
           </p>
 
           {/* Category chips */}
@@ -76,8 +76,8 @@ export function BlogPage() {
       {filtered.length === 0 ? (
         <EmptyState
           icon={<Newspaper className="size-9" />}
-          title="مقاله‌ای یافت نشد"
-          description="در این دسته‌بندی فعلاً مقاله‌ای منتشر نشده است؛ دسته‌بندی دیگری را انتخاب کنید."
+          title="هنوز مقاله‌ای در این دسته نداریم"
+          description="برای دیدن مقاله‌های بیشتر، دستهٔ دیگری را انتخاب کنید."
         />
       ) : (
         <>
@@ -210,10 +210,10 @@ export function BlogPage() {
       >
         <div>
           <h3 className="font-extrabold text-navy-900 text-[15px]">
-            مقالات جدید را از دست ندهید
+            دربارهٔ یک ماده پرسشی دارید؟
           </h3>
           <p className="text-navy-500 text-[12.5px] leading-6 mt-1">
-            برای دریافت راهنمایی فنی و اطلاع از مقالات تازه، با کارشناسان ما در ارتباط باشید.
+            نام ماده و کاربردش را برای ما بفرستید تا کارشناسان فنی راهنمایی‌تان کنند.
           </p>
         </div>
         <Link

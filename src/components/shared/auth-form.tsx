@@ -32,7 +32,7 @@ export function AuthForm({ onLoggedIn }: { onLoggedIn: () => void }) {
 
   const sendOtp = async () => {
     const errs: Record<string, string> = {};
-    if (!isValidIranPhone(phone)) errs.phone = "شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹)";
+    if (!isValidIranPhone(phone)) errs.phone = "شمارهٔ موبایل را با ۰۹ و در ۱۱ رقم وارد کنید.";
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
@@ -51,7 +51,7 @@ export function AuthForm({ onLoggedIn }: { onLoggedIn: () => void }) {
     await new Promise((r) => setTimeout(r, 500));
     if (otp !== DEMO_LOGIN_CODE) {
       setSending(false);
-      setOtpError("کد تأیید اشتباه است. دوباره تلاش کنید.");
+      setOtpError("کد واردشده درست نیست. لطفاً دوباره آن را بررسی کنید.");
       return;
     }
     const profile: UserProfile = {
@@ -80,7 +80,7 @@ export function AuthForm({ onLoggedIn }: { onLoggedIn: () => void }) {
             ورود به حساب کاربری
           </h1>
           <p className="text-[13px] text-navy-500 -mt-2 leading-relaxed">
-            برای ورود، شماره موبایل خود را وارد کنید.
+            برای ورود، شمارهٔ موبایلتان را وارد کنید.
           </p>
 
           <div>
@@ -136,7 +136,7 @@ export function AuthForm({ onLoggedIn }: { onLoggedIn: () => void }) {
               کد تأیید را وارد کنید
             </h1>
             <p className="mt-2 text-[13px] leading-relaxed text-navy-500">
-              کد ۶ رقمی ورود برای شماره{" "}
+              کد ۶ رقمی مربوط به شمارهٔ{" "}
               <span className="font-bold" dir="ltr">
                 {toFa(normalizePhone(phone))}
               </span>
@@ -186,8 +186,8 @@ export function AuthForm({ onLoggedIn }: { onLoggedIn: () => void }) {
           >
             <RotateCcw className="size-3.5" />
             {countdown > 0
-              ? `درخواست مجدد کد تا ${toFa(countdown)} ثانیه`
-              : "درخواست مجدد کد"}
+              ? `درخواست دوبارهٔ کد تا ${toFa(countdown)} ثانیهٔ دیگر`
+              : "درخواست دوبارهٔ کد"}
           </button>
         </motion.div>
       )}
