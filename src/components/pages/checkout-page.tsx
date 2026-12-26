@@ -329,7 +329,7 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
       navigate(`/order-success?code=${encodeURIComponent(order.code)}`);
     } catch (err) {
       const message = err instanceof Error ? err.message : "خطا در ارتباط با سرور";
-      setSubmitError(`پرداخت انجام نشد: ${message}`);
+      setSubmitError(`ثبت سفارش انجام نشد: ${message}`);
       scrollToSubmitError();
     } finally {
       setSubmitting(false);
@@ -360,7 +360,7 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
       ) : (
         <>
           <CreditCard className="hidden size-4.5 min-[380px]:block" />
-          پرداخت و ثبت سفارش
+          ثبت سفارش
         </>
       )}
     </button>
@@ -668,11 +668,11 @@ function CheckoutForm({ user }: { user: UserProfile | null }) {
               <div className="size-16 rounded-2xl bg-navy-900 flex items-center justify-center mx-auto mb-4">
                 <Landmark className="size-8 text-brand-300" />
               </div>
-              <h3 className="font-extrabold text-navy-900">درگاه پرداخت امن</h3>
+              <h3 className="font-extrabold text-navy-900">ثبت سفارش</h3>
               <p className="text-sm text-navy-500 mt-2 leading-7">
                 {gatewayPhase === "paying"
-                  ? "در حال اتصال به درگاه بانکی شبیه‌سازی‌شده…"
-                  : "پرداخت تأیید شد؛ در حال ثبت سفارش…"}
+                  ? "در حال بررسی اطلاعات سفارش…"
+                  : "در حال ثبت سفارش…"}
                 <br />
                 لطفاً صفحه را نبندید.
               </p>

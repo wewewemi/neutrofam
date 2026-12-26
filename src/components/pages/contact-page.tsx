@@ -400,7 +400,7 @@ export function ContactPage() {
               <MapPin className="size-6" aria-hidden />
             </span>
             <p className="text-sm font-bold text-navy-900">
-              نمایش نقشه در نسخه نهایی فعال می‌شود
+              نشانی نوتروفام
             </p>
             <p className="text-[12px] text-navy-500">
               تهران، شهرک صنعتی چرمشهر، بلوار صنعت، پلاک {toFa(42)}

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowLeft, ChevronDown, Check, PackageSearch } from "lucide-react";
+import { ArrowLeft, ChevronLeft, Check, PackageSearch, X } from "lucide-react";
+import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Link } from "@/lib/router";
-import { formatDateTimeFa, formatNumberFa, formatPriceFa, orderStatusFlow, orderStatusLabels, toFa } from "@/lib/format";
+import { formatDateFa, formatDateTimeFa, formatNumberFa, formatPriceFa, orderStatusFlow, orderStatusLabels, toFa } from "@/lib/format";
 import { formatWeightFa } from "@/lib/pricing";
 import { paymentMethods, shippingMethods } from "@/lib/data/reference";
 import { EmptyState } from "@/components/shared/ui-bits";
@@ -128,12 +129,29 @@ export function OrdersTab({
   }
 
   return (
-    <section className="space-y-4" aria-label="سفارش‌های من">
-      <h2 className="font-extrabold text-navy-900">سفارش‌های من ({formatNumberFa(totalCount)})</h2>
-      {orders.length === 0 && <Link href="/account/orders" className="text-sm font-bold text-brand-700">بازگشت به اولین صفحه سفارش‌ها</Link>}
-      {orders.map((order, index) => (
-        <OrderCard key={order.code} order={order} initiallyOpen={index === 0} />
-      ))}
+    <section className="space-y-5" aria-label="سفارش‌های من">
+      <h1 className="flex items-center gap-3 text-xl font-black text-navy-900 md:text-2xl">
+        سفارش‌های من
+        <span className="rounded-full bg-brand-100 px-2.5 py-1 text-xs font-bold text-brand-800">{formatNumberFa(totalCount)}</span>
+      </h1>
+      {orders.length === 0 ? (
+        <Link href="/account/orders" className="text-sm font-bold text-brand-700">بازگشت به اولین صفحه سفارش‌ها</Link>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-border bg-white">
+          <div className="hidden grid-cols-[1fr_1fr_1fr_1fr_auto] gap-3 border-b border-border bg-navy-50/60 px-5 py-3 text-xs font-bold text-navy-600 sm:grid">
+            <span>کد سفارش</span>
+            <span>تاریخ ثبت</span>
+            <span>وضعیت</span>
+            <span className="text-end">مبلغ نهایی</span>
+            <span className="w-4" />
+          </div>
+          <ul className="divide-y divide-border">
+            {orders.map((order) => (
+              <li key={order.code}><OrderRow order={order} /></li>
+            ))}
+          </ul>
+        </div>
+      )}
       {pages > 1 && (
         <nav className="flex flex-wrap items-center justify-center gap-4 text-sm" aria-label="صفحه‌های سفارش‌ها">
           {page > 1 && <Link href={`/account/orders?page=${page - 1}`} className="font-bold text-brand-700">صفحه قبل</Link>}
@@ -145,64 +163,97 @@ export function OrdersTab({
   );
 }
 
-function OrderCard({ order, initiallyOpen }: { order: SavedOrder; initiallyOpen: boolean }) {
-  const [open, setOpen] = useState(initiallyOpen);
-  const statusIndex = orderStatusFlow.findIndex((status) => status === order.status);
-  const items = Array.isArray(order.items) ? order.items : [];
+function OrderProgress({ status }: { status: string }) {
+  const statusIndex = orderStatusFlow.findIndex((step) => step === status);
+  if (statusIndex < 0) return null;
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-border bg-white card-shadow">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={`order-${order.code}`}
-        onClick={() => setOpen(!open)}
-        className="grid w-full grid-cols-2 items-center gap-3 bg-navy-50/60 p-4 text-start hover:bg-navy-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700 sm:flex sm:justify-between sm:p-5"
-      >
-        <span className="min-w-0">
-          <bdi dir="ltr" className="block text-sm font-extrabold text-navy-900">{order.code}</bdi>
-          <span className="mt-1 block text-xs leading-5 text-navy-600">{formatDateTimeFa(order.createdAt)}</span>
-        </span>
-        <span className={cn(
-          "justify-self-end rounded-full px-3 py-1 text-xs font-bold",
-          order.status === "cancelled" ? "bg-rose-100 text-rose-800" : "bg-brand-100 text-brand-800"
-        )}>
-          {orderStatusLabels[order.status] ?? "وضعیت نامشخص"}
-        </span>
-        <span className="text-xs font-medium text-navy-600">
-          {toFa(items.length)} قلم
-          <span className="mt-1 block text-sm font-extrabold text-navy-900">{formatPriceFa(order.total)}</span>
-        </span>
-        <span className="flex items-center justify-end gap-1 text-xs font-bold text-brand-700">
-          {open ? "بستن جزئیات" : "مشاهده جزئیات"}
-          <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden />
-        </span>
-      </button>
+    <ol className="grid grid-cols-4 text-center" aria-label="مراحل سفارش">
+      {orderStatusFlow.map((step, index) => {
+        const reached = index <= statusIndex;
+        return (
+          <li key={step} aria-current={index === statusIndex ? "step" : undefined} className={cn(
+            "flex flex-col items-center gap-2 text-[11px] font-bold leading-5 sm:text-xs",
+            reached ? "text-brand-800" : "text-navy-500"
+          )}>
+            <span className="relative flex w-full items-center justify-center">
+              {index > 0 && (
+                <span aria-hidden className={cn(
+                  "absolute left-1/2 h-0.5 w-full",
+                  reached ? "bg-brand-400" : "bg-navy-100"
+                )} />
+              )}
+              <span className={cn("relative z-10 grid size-7 place-items-center rounded-full", reached ? "bg-brand-600 text-white" : "bg-navy-50 text-navy-500")}>
+                {reached ? <Check className="size-4" aria-hidden /> : toFa(index + 1)}
+              </span>
+            </span>
+            {orderStatusLabels[step]}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
-      <div id={`order-${order.code}`} hidden={!open} className="space-y-5 border-t border-border p-4 sm:p-5">
-        {statusIndex >= 0 && (
-          <ol className="grid grid-cols-4 gap-1 text-center" aria-label="مراحل سفارش">
-            {orderStatusFlow.map((status, index) => (
-              <li key={status} aria-current={index === statusIndex ? "step" : undefined} className={cn(
-                "flex flex-col items-center gap-2 text-[11px] font-bold leading-5 sm:text-xs",
-                index <= statusIndex ? "text-brand-800" : "text-navy-500"
-              )}>
-                <span className={cn("grid size-7 place-items-center rounded-full", index <= statusIndex ? "bg-brand-600 text-white" : "bg-navy-50 text-navy-500")}>
-                  {index <= statusIndex ? <Check className="size-4" aria-hidden /> : toFa(index + 1)}
-                </span>
-                {orderStatusLabels[status]}
-              </li>
-            ))}
-          </ol>
-        )}
+function OrderRow({ order }: { order: SavedOrder }) {
+  const status = orderStatusLabels[order.status] ?? "وضعیت نامشخص";
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 px-4 py-3 text-start hover:bg-brand-50/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700 sm:grid-cols-[1fr_1fr_1fr_1fr_auto] sm:gap-3 sm:px-5 sm:py-4"
+        >
+          <bdi dir="ltr" className="text-right text-sm font-extrabold text-navy-900">{order.code}</bdi>
+          <span className="text-end text-xs text-navy-600 sm:text-start">{formatDateFa(order.createdAt)}</span>
+          <span className={cn("flex items-center gap-1.5 text-xs font-bold", order.status === "cancelled" ? "text-rose-700" : "text-brand-800")}>
+            <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden />
+            {status}
+          </span>
+          <span className="flex items-center justify-end gap-1 text-xs font-bold text-navy-900 sm:text-sm">
+            {formatPriceFa(order.total)}
+            <ChevronLeft className="size-4 text-navy-400 sm:hidden" aria-hidden />
+          </span>
+          <ChevronLeft className="hidden size-4 text-navy-400 sm:block" aria-hidden />
+        </button>
+      </DialogTrigger>
+      <DialogContent
+        dir="rtl"
+        showCloseButton={false}
+        aria-describedby={undefined}
+        className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden rounded-2xl bg-white p-0 sm:max-w-3xl"
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6">
+          <div>
+            <DialogTitle className="text-base font-extrabold text-navy-900">
+              سفارش <bdi dir="ltr">{order.code}</bdi>
+            </DialogTitle>
+            <p className="mt-1 text-xs text-navy-600">{formatDateTimeFa(order.createdAt)} · {status}</p>
+          </div>
+          <DialogClose aria-label="بستن جزئیات" className="grid size-10 shrink-0 place-items-center rounded-full bg-navy-50 text-navy-700 hover:bg-navy-100">
+            <X className="size-5" aria-hidden />
+          </DialogClose>
+        </div>
+        <OrderDetails order={order} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function OrderDetails({ order }: { order: SavedOrder }) {
+  const items = Array.isArray(order.items) ? order.items : [];
+  return (
+    <div className="nice-scrollbar min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
+      <div className="space-y-5">
+        <OrderProgress status={order.status} />
 
         <div>
           <h3 className="mb-2 text-sm font-extrabold text-navy-900">اقلام سفارش</h3>
           {items.length > 0 ? (
             <ul className="divide-y divide-border rounded-xl border border-border px-3 sm:px-5">
               {items.map((item, index) => (
-                <li key={`${item.productId}-${item.packageId}-${index}`} className="grid grid-cols-2 items-start gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-center sm:gap-6">
-                  <div className="col-span-2 flex min-w-0 items-center gap-3 sm:col-span-1">
+                <li key={`${item.productId}-${item.packageId}-${index}`} className="grid grid-cols-2 items-start gap-3 py-4 md:grid-cols-[minmax(0,1fr)_auto_auto_auto] md:items-center md:gap-5">
+                  <div className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
                     {item.image && <img src={item.image} alt="" className="size-12 shrink-0 rounded-lg border border-border object-cover" loading="lazy" />}
                     <div className="min-w-0">
                       <p className="text-sm font-bold leading-6 text-navy-900 [overflow-wrap:anywhere]">{item.productName}</p>
@@ -219,7 +270,7 @@ function OrderCard({ order, initiallyOpen }: { order: SavedOrder; initiallyOpen:
                     {item.unit === "kg" ? "قیمت هر کیلو" : "قیمت هر بسته"}
                     <p className="mt-1 font-bold text-navy-800">{formatPriceFa(item.unitPrice)}</p>
                   </div>
-                  <div className="col-span-2 flex items-center justify-between gap-2 text-xs text-navy-500 sm:col-span-1 sm:block sm:text-left">
+                  <div className="col-span-2 flex items-center justify-between gap-2 text-xs text-navy-500 md:col-span-1 md:block md:text-left">
                     مبلغ ردیف
                     <p className="font-extrabold text-navy-900 sm:mt-1">{formatPriceFa(Math.round(item.qty * item.unitPrice))}</p>
                   </div>
@@ -229,7 +280,7 @@ function OrderCard({ order, initiallyOpen }: { order: SavedOrder; initiallyOpen:
           ) : <p className="text-sm text-navy-600">جزئیات اقلام این سفارش در دسترس نیست.</p>}
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="space-y-4 text-[13px] leading-7 text-navy-700 [overflow-wrap:anywhere]">
             <div>
               <h3 className="font-extrabold text-navy-900">اطلاعات خریدار</h3>
@@ -270,6 +321,6 @@ function OrderCard({ order, initiallyOpen }: { order: SavedOrder; initiallyOpen:
           </Link>
         </div>
       </div>
-    </article>
+    </div>
   );
 }

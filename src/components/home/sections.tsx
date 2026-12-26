@@ -604,7 +604,7 @@ export function BrandsSection() {
           align="center"
           eyebrow="تأمین از منابع معتبر"
           title="برندها و تولیدکنندگان همکار"
-          description="مواد اولیه نوتروفام از تولیدکنندگان معتبر داخلی و بین‌المللی تأمین می‌شود. (نمونه نمایشی)"
+          description="مواد اولیه نوتروفام از تولیدکنندگان معتبر داخلی و بین‌المللی تأمین می‌شود."
         />
       </div>
       <div className="relative overflow-hidden">

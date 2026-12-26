@@ -148,7 +148,6 @@ export function Footer() {
           </nav>
           <div className="text-center text-[11px] leading-5 text-navy-300 md:text-end">
             <p>© {new Date().toLocaleDateString("fa-IR", { year: "numeric", timeZone: "Asia/Tehran" })} نوتروفام، تمامی حقوق محفوظ است.</p>
-            <p>این نسخه نمایشی است و محصولات و قیمت‌ها نمونه هستند.</p>
           </div>
         </div>
       </div>

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Search,
-  ShoppingBag,
   User,
   Phone,
   Mail,
@@ -19,9 +18,10 @@ import {
   PackageSearch,
   FlaskConical,
 } from "lucide-react";
+import { CartIcon } from "@/components/shared/cart-icon";
 import { Logo } from "@/components/shared/brand";
 import { Link, navigate, isActivePath, useHashRoute } from "@/lib/router";
-import { useCartCount, useHydrated, useAuth } from "@/lib/stores";
+import { useHydrated, useAuth } from "@/lib/stores";
 import { useUI } from "@/lib/stores/ui";
 import { categories, brands } from "@/lib/data/reference";
 import { products, searchProducts, getMinPrice } from "@/lib/data/products";
@@ -315,19 +315,6 @@ function MegaMenu() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Count badge                                                         */
-/* ------------------------------------------------------------------ */
-
-function CountBadge({ count }: { count: number }) {
-  if (count <= 0) return null;
-  return (
-    <span className="absolute -top-1.5 -left-1.5 min-w-[18px] h-[18px] rounded-full bg-brand-600 text-white text-[10px] font-extrabold flex items-center justify-center px-1 shadow-sm">
-      {toFa(count)}
-    </span>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Main header                                                         */
 /* ------------------------------------------------------------------ */
 
@@ -343,9 +330,9 @@ const navLinks = [
 ];
 
 export function Header() {
-  const cartCount = useCartCount();
   const hydrated = useHydrated();
   const user = useAuth((s) => (hydrated ? s.user : null));
+  const setSearchOpen = useUI((s) => s.setSearchOpen);
   const setMobileMenuOpen = useUI((s) => s.setMobileMenuOpen);
   const openAuthModal = useUI((s) => s.openAuthModal);
   const route = useHashRoute();
@@ -400,7 +387,7 @@ export function Header() {
       <div>
         {/* Main bar */}
         <div className="max-w-7xl mx-auto px-4 lg:px-6">
-          <div className="h-16 md:h-[4.5rem] flex items-center gap-3 md:gap-6">
+          <div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center md:flex md:h-[4.5rem] md:gap-6">
             {/* Mobile hamburger */}
             <button
               className="lg:hidden size-10 flex items-center justify-center rounded-xl text-navy-700 hover:bg-navy-50"
@@ -419,14 +406,15 @@ export function Header() {
             </div>
 
             {/* Actions */}
-            <div className="flex items-center gap-1 md:gap-2 mr-auto md:mr-0">
-              <Link
-                href="/formulations"
-                className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-brand-700 lg:hidden"
+            <div className="flex items-center justify-end gap-1 md:gap-2">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label="جستجو"
+                className="flex size-10 items-center justify-center rounded-xl text-navy-700 hover:bg-brand-50 hover:text-brand-700 md:hidden"
               >
-                <FlaskConical className="size-5" />
-                فرمولاسازی
-              </Link>
+                <Search className="size-5" aria-hidden />
+              </button>
 
               {/* Account — logged in: profile link; logged out: responsive login modal */}
               {user ? (
@@ -454,11 +442,10 @@ export function Header() {
               {/* Cart */}
               <Link
                 href="/cart"
-                className="relative size-10 flex items-center justify-center rounded-xl text-navy-700 hover:bg-brand-50 hover:text-brand-700 transition-colors"
-                aria-label="سبد خرید"
+                className="relative size-10 hidden items-center justify-center rounded-xl text-navy-700 hover:bg-brand-50 hover:text-brand-700 transition-colors md:flex"
+                ariaLabel="سبد خرید"
               >
-                <ShoppingBag className="size-5" />
-                {hydrated && <CountBadge count={cartCount} />}
+                <CartIcon className="size-5" />
               </Link>
             </div>
           </div>

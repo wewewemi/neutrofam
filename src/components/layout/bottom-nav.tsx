@@ -1,6 +1,7 @@
 "use client";
 
-import { FlaskConical, Home, LayoutGrid, Search, User } from "lucide-react";
+import { FlaskConical, Home, LayoutGrid, User } from "lucide-react";
+import { CartIcon } from "@/components/shared/cart-icon";
 import { Link, useHashRoute, isActivePath } from "@/lib/router";
 import { useUI } from "@/lib/stores/ui";
 import { useAuth, useHydrated } from "@/lib/stores";
@@ -10,7 +11,6 @@ import { cn } from "@/lib/utils";
 
 export function BottomNav() {
   const route = useHashRoute();
-  const setSearchOpen = useUI((s) => s.setSearchOpen);
   const openAuthModal = useUI((s) => s.openAuthModal);
   const hydrated = useHydrated();
   const user = useAuth((s) => (hydrated ? s.user : null));
@@ -35,11 +35,10 @@ export function BottomNav() {
       active: isActivePath(route.path, "/formulations"),
     },
     {
-      href: "#search",
-      label: "جستجو",
-      icon: Search,
-      active: false,
-      action: () => setSearchOpen(true),
+      href: "/cart",
+      label: "سبد خرید",
+      icon: CartIcon,
+      active: isActivePath(route.path, "/cart"),
     },
     {
       href: "/account",
@@ -82,8 +81,7 @@ export function BottomNav() {
                     "w-full h-full flex flex-col items-center justify-center gap-1 transition-colors",
                     isActive ? "text-brand-600" : "text-navy-400 hover:text-navy-600"
                   )}
-                  aria-label={item.label}
-                  aria-current={isActive ? "page" : undefined}
+                  ariaLabel={item.label}
                 >
                   <item.icon className={cn("size-[22px]", isActive && "stroke-[2.2]")} />
                   <span className={cn("text-[10px] font-bold", isActive && "text-brand-700")}>

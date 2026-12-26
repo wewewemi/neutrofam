@@ -137,10 +137,6 @@ export function AboutPage() {
               />
             </motion.div>
           </div>
-          <p className="relative px-6 md:px-10 pb-5 text-[11px] text-navy-400">
-            این صفحه بخشی از نمونه نمایشی نوتروفام است؛ برخی تصاویر و آمار به‌صورت نمونه ارائه
-            شده‌اند.
-          </p>
         </section>
 
         {/* Stats row */}

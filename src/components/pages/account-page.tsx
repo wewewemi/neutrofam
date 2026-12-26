@@ -7,14 +7,19 @@ import {
   PackageSearch,
   MapPin,
   Heart,
-  Settings,
-  Package,
+  Building2,
+  Check,
+  Mail,
+  Smartphone,
   ArrowLeft,
-  ClipboardList,
+  ChevronLeft,
+  ShoppingCart,
+  Store,
+  UserRound,
 } from "lucide-react";
-import { useAuth, useHydrated, useWishlist } from "@/lib/stores";
-import { navigate, Link, useHashRoute, isActivePath } from "@/lib/router";
-import { formatDateTimeFa, formatNumberFa, orderStatusLabels, toEn } from "@/lib/format";
+import { useAuth, useCartCount, useHydrated, useWishlist } from "@/lib/stores";
+import { navigate, Link, useHashRoute } from "@/lib/router";
+import { formatNumberFa, toEn, toFa } from "@/lib/format";
 import { AddressSection } from "@/components/shared/address-section";
 import { OrdersTab, useCustomerOrders } from "@/components/pages/account-orders";
 import { ProductCard } from "@/components/shared/product-card";
@@ -24,10 +29,10 @@ import { getProductById } from "@/lib/data/products";
 
 const tabs = [
   { id: "", label: "پیشخوان", icon: LayoutDashboard },
-  { id: "orders", label: "سفارش‌های من", icon: PackageSearch },
+  { id: "orders", label: "سفارش‌های من", shortLabel: "سفارش‌ها", icon: PackageSearch },
   { id: "addresses", label: "آدرس‌ها", icon: MapPin },
-  { id: "wishlist", label: "علاقه‌مندی‌ها", icon: Heart },
-  { id: "settings", label: "تنظیمات", icon: Settings },
+  { id: "wishlist", label: "علاقه‌مندی‌ها", shortLabel: "علاقه‌مندی", icon: Heart },
+  { id: "settings", label: "حساب کاربری", icon: UserRound },
 ];
 
 export function AccountPage() {
@@ -51,142 +56,117 @@ export function AccountPage() {
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6 md:py-8">
-      {/* Greeting */}
-      <div className="rounded-3xl bg-brand-gradient text-white p-6 md:p-8 relative overflow-hidden mb-6">
-        <div className="absolute inset-0 bg-molecular-dots-light opacity-40" aria-hidden />
-        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <span className="size-14 rounded-2xl bg-white/15 border border-white/20 flex items-center justify-center text-2xl font-extrabold">
-              {user.name.charAt(0)}
-            </span>
-            <div>
-              <h1 className="text-xl md:text-2xl font-extrabold">سلام، {user.name}</h1>
-              <p className="text-navy-200 text-[13px] mt-1 flex items-center gap-2">
-                <span dir="ltr">{toEn(user.phone).replace(/(\d{4})(\d{3})(\d{4})/, "$1 $2 $3").replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[Number(d)])}</span>
-                <span className="size-1 rounded-full bg-navy-300" />
-                {user.customerType === "wholesale" ? "مشتری صنعتی" : "خرید تکی"}
-              </p>
-            </div>
+    <div className="mx-auto grid max-w-7xl gap-5 px-3 py-5 sm:px-5 lg:grid-cols-[252px_minmax(0,1fr)] lg:gap-7 lg:px-6 lg:py-8">
+      <aside className="self-start rounded-2xl border border-border bg-white card-shadow lg:sticky lg:top-44">
+        <div className="flex items-center gap-3 border-b border-border p-4 lg:flex-col lg:py-7 lg:text-center">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-100 text-xl font-black text-brand-800 ring-4 ring-brand-50 lg:size-16 lg:text-3xl">
+            {user.name.trim().charAt(0) || <UserRound className="size-6" />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="break-words font-extrabold text-navy-900">{user.name || "حساب کاربری"}</p>
+            <bdi dir="ltr" className="mt-1 block text-right lg:text-center text-xs font-medium text-navy-600">
+              {toFa(toEn(user.phone).replace(/(\d{4})(\d{3})(\d{4})/, "$1 $2 $3"))}
+            </bdi>
           </div>
-          <div className="flex items-center gap-2">
-            <Link
-              href="/products"
-              className="h-11 px-5 rounded-xl bg-white/10 border border-white/20 hover:bg-white/15 text-white font-bold text-sm flex items-center gap-2 transition-colors"
-            >
-              <Package className="size-4" />
-              فروشگاه
-            </Link>
-          </div>
+          <span className="shrink-0 rounded-full bg-navy-50 px-2.5 py-1 text-[11px] font-bold text-navy-700">
+            {user.customerType === "wholesale" ? "مشتری صنعتی" : "خرید تکی"}
+          </span>
         </div>
-      </div>
+        <nav aria-label="حساب کاربری" className="grid grid-cols-5 gap-0.5 p-1.5 sm:p-3 lg:grid-cols-1 lg:gap-2">
+          {tabs.map((tab) => (
+            <Link
+              key={tab.id}
+              href={tab.id ? `/account/${tab.id}` : "/account"}
+              ariaLabel={tab.label}
+              className={cn(
+                "flex min-h-14 flex-col items-center justify-center gap-1.5 rounded-xl text-[10px] font-bold transition-colors max-[350px]:text-[9px] sm:text-xs lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-sm",
+                active === tab.id ? "bg-brand-700 text-white" : "text-navy-600 hover:bg-brand-50 hover:text-brand-800"
+              )}
+            >
+              <tab.icon className="size-5" aria-hidden />
+              <span className="hidden sm:inline">{tab.label}</span>
+              <span className="whitespace-nowrap sm:hidden">{tab.shortLabel ?? tab.label}</span>
+              {active === tab.id && <ChevronLeft className="ms-auto hidden size-4 lg:block" aria-hidden />}
+            </Link>
+          ))}
+        </nav>
+      </aside>
 
-      {/* Tabs */}
-      <div className="flex overflow-x-auto no-scrollbar gap-1.5 mb-6">
-        {tabs.map((t) => (
-          <Link
-            key={t.id}
-            href={`/account${t.id ? `/${t.id}` : ""}`}
-            className={cn(
-              "flex items-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-bold whitespace-nowrap transition-colors border",
-              isActivePath(active, t.id) || (!active && !t.id)
-                ? "bg-navy-900 text-white border-navy-900"
-                : "bg-white text-navy-600 border-border hover:border-brand-400"
-            )}
-          >
-            <t.icon className="size-4" />
-            {t.label}
-          </Link>
-        ))}
+      <div className="min-w-0">
+        {!active && <OverviewTab history={history} wishlistCount={wishlistProducts.length} />}
+        {active === "orders" && <OrdersTab history={history} page={page} />}
+        {active === "addresses" && <AddressSection />}
+        {active === "wishlist" && <WishlistTab products={wishlistProducts} />}
+        {active === "settings" && <ProfileTab key={user.id} user={user} onSave={updateUser} />}
       </div>
-
-      {/* Tab content */}
-      {(!active || active === "") && <OverviewTab history={history} />}
-      {active === "orders" && <OrdersTab history={history} page={page} />}
-      {active === "addresses" && <AddressSection />}
-      {active === "wishlist" && <WishlistTab products={wishlistProducts} />}
-      {active === "settings" && (
-        <SettingsTab
-          user={user}
-          onSave={(patch) => {
-            updateUser(patch);
-          }}
-        />
-      )}
     </div>
   );
 }
 
-/* ---------------- Overview ---------------- */
-function OverviewTab({ history }: { history: ReturnType<typeof useCustomerOrders> }) {
-  const { result, error, retry } = history;
-  const orders = result?.orders ?? [];
-  const stats = [
-    { label: "سفارش‌ها", value: result?.totalCount, icon: ClipboardList, href: "/account/orders" },
-    { label: "علاقه‌مندی‌ها", value: useWishlist.getState().ids.length, icon: Heart, href: "/account/wishlist" },
-    { label: "آدرس‌های ذخیره", value: useAuth.getState().addresses.length, icon: MapPin, href: "/account/addresses" },
+function OverviewTab({ history, wishlistCount }: {
+  history: ReturnType<typeof useCustomerOrders>;
+  wishlistCount: number;
+}) {
+  const { result, error } = history;
+  const cartCount = useCartCount();
+  const addresses = useAuth((state) => state.addresses);
+  const primaryAddress = addresses.find((address) => address.isDefault) ?? addresses[0];
+  const shortcuts = [
+    {
+      label: "سفارش‌های من",
+      summary: result ? `${formatNumberFa(result.totalCount)} سفارش` : error ? "مشاهده سفارش‌ها" : "در حال دریافت…",
+      icon: PackageSearch,
+      href: "/account/orders",
+    },
+    {
+      label: "سبد خرید",
+      summary: cartCount ? `${formatNumberFa(cartCount)} قلم در سبد` : "سبد خالی است",
+      icon: ShoppingCart,
+      href: "/cart",
+    },
+    {
+      label: "آدرس‌ها",
+      summary: primaryAddress ? `${primaryAddress.title}، ${primaryAddress.city}` : "افزودن آدرس",
+      icon: MapPin,
+      href: "/account/addresses",
+    },
+    {
+      label: "علاقه‌مندی‌ها",
+      summary: wishlistCount ? `${formatNumberFa(wishlistCount)} محصول` : "لیست خالی است",
+      icon: Heart,
+      href: "/account/wishlist",
+    },
   ];
+
   return (
-    <div className="grid lg:grid-cols-3 gap-5">
-      {/* Stats */}
-      <div className="lg:col-span-1 space-y-4">
-        {stats.map((s) => (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between px-1">
+        <h1 className="text-xl font-black text-navy-900 md:text-2xl">پیشخوان</h1>
+        <Link href="/products" className="flex min-h-10 items-center gap-2 text-sm font-bold text-brand-700 hover:text-brand-900">
+          <Store className="size-5" aria-hidden />
+          فروشگاه
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-5">
+        {shortcuts.map(({ label, summary, icon: Icon, href }) => (
           <Link
-            key={s.label}
-            href={s.href}
-            className="flex items-center justify-between rounded-2xl border border-border bg-white card-shadow p-5 hover:border-brand-400 transition-colors group"
+            key={href}
+            href={href}
+            className="group flex min-w-0 flex-col gap-4 rounded-2xl border border-border bg-white p-3.5 transition-colors hover:border-brand-400 sm:gap-6 sm:p-6"
           >
-            <span className="flex items-center gap-3">
-              <span className="size-11 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
-                <s.icon className="size-5" />
+            <span className="flex items-center justify-between">
+              <span className="grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-700 sm:size-12">
+                <Icon className="size-5 sm:size-6" aria-hidden />
               </span>
-              <span className="font-bold text-navy-800 text-sm">{s.label}</span>
+              <ChevronLeft className="size-5 text-navy-400 group-hover:text-brand-700" aria-hidden />
             </span>
-            <span className="flex items-center gap-2">
-              <span className="text-xl font-extrabold text-navy-900">{s.value === undefined ? "—" : formatNumberFa(s.value)}</span>
-              <ArrowLeft className="size-4 text-navy-300 group-hover:text-brand-600 transition-colors" />
+            <span className="min-w-0">
+              <span className="block text-sm font-extrabold text-navy-900 sm:text-base">{label}</span>
+              <span className="mt-1 block truncate text-xs text-navy-600 sm:text-sm">{summary}</span>
             </span>
           </Link>
         ))}
-      </div>
-
-      {/* Recent orders */}
-      <div className="lg:col-span-2 rounded-2xl border border-border bg-white card-shadow p-5">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="font-extrabold text-navy-900">آخرین سفارش‌ها</h2>
-          <Link href="/account/orders" className="text-[13px] font-bold text-brand-700 hover:text-brand-600">
-            مشاهده همه ←
-          </Link>
-        </div>
-        {error ? (
-          <button type="button" onClick={retry} className="text-sm font-bold text-brand-700">
-            دریافت سفارش‌ها ممکن نشد. تلاش مجدد
-          </button>
-        ) : !result ? (
-          <div className="skeleton-shimmer h-24 rounded-xl" role="status" aria-label="در حال دریافت سفارش‌ها" />
-        ) : orders.length === 0 ? (
-          <EmptyState
-            className="py-10"
-            title="هنوز سفارشی ثبت نکرده‌اید"
-            description="اولین سفارش خود را از فروشگاه ثبت کنید."
-            icon={<PackageSearch className="size-8" />}
-          />
-        ) : (
-          <ul className="space-y-3">
-            {orders.slice(0, 4).map((o) => (
-              <li key={o.code} className="flex items-center justify-between rounded-xl border border-border p-3.5">
-                <div>
-                  <p className="text-sm font-extrabold text-navy-900" dir="ltr">{o.code}</p>
-                  <p className="text-[11px] text-navy-400 mt-0.5">{formatDateTimeFa(o.createdAt)}</p>
-                </div>
-                <div className="text-left">
-                  <p className="text-[13px] font-extrabold text-navy-900">{formatNumberFa(o.total)} تومان</p>
-                  <p className="text-[11px] font-bold text-brand-700 mt-0.5">{orderStatusLabels[o.status] ?? "وضعیت نامشخص"}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
     </div>
   );
@@ -223,8 +203,7 @@ function WishlistTab({ products }: { products: NonNullable<ReturnType<typeof get
   );
 }
 
-/* ---------------- Settings ---------------- */
-function SettingsTab({
+function ProfileTab({
   user,
   onSave,
 }: {
@@ -234,69 +213,110 @@ function SettingsTab({
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email ?? "");
   const [companyName, setCompanyName] = useState(user.companyName ?? "");
+  const [saved, setSaved] = useState(false);
+  const inputStyle = "h-12 w-full rounded-xl border border-input bg-white ps-11 pe-3 text-sm text-navy-900 outline-none transition-colors focus:border-brand-600 focus:ring-2 focus:ring-brand-100";
 
   return (
-    <div className="max-w-2xl">
-      <h2 className="font-extrabold text-navy-900 mb-5">تنظیمات حساب</h2>
-      <div className="rounded-2xl border border-border bg-white card-shadow p-5 space-y-4">
-        <div>
-          <label className="text-xs font-bold text-navy-600 mb-1.5 block">نام و نام خانوادگی</label>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full h-11 rounded-xl border border-input px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40"
-          />
+    <section className="space-y-5">
+      <h1 className="text-xl font-black text-navy-900 md:text-2xl">حساب کاربری</h1>
+      <form
+        className="overflow-hidden rounded-2xl border border-border bg-white"
+        onChange={() => setSaved(false)}
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSave({ name: name.trim(), email: email.trim() || undefined, companyName: companyName.trim() || undefined });
+          setSaved(true);
+        }}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-brand-50/60 px-4 py-4 sm:px-7">
+          <h2 className="flex items-center gap-2 font-extrabold text-navy-900">
+            <UserRound className="size-5 text-brand-700" aria-hidden />
+            اطلاعات شخصی
+          </h2>
         </div>
-        <div className="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label className="text-xs font-bold text-navy-600 mb-1.5 block">ایمیل</label>
-            <input
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              dir="ltr"
-              className="w-full h-11 rounded-xl border border-input px-3.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-brand-500/40"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-bold text-navy-600 mb-1.5 block">نام شرکت / کارخانه</label>
-            <input
-              value={companyName}
-              onChange={(e) => setCompanyName(e.target.value)}
-              className="w-full h-11 rounded-xl border border-input px-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40"
-            />
-          </div>
-        </div>
-        <div className="rounded-xl bg-navy-50 p-3.5 flex items-center justify-between">
-          <div>
-            <p className="text-[12px] font-bold text-navy-700">شماره موبایل</p>
-            <p className="text-sm font-extrabold text-navy-900 mt-0.5" dir="ltr">{user.phone}</p>
-          </div>
-          <span className="text-[11px] text-navy-400">غیرقابل تغییر</span>
-        </div>
-        <button
-          onClick={() => onSave({ name: name.trim(), email: email.trim() || undefined, companyName: companyName.trim() || undefined })}
-          className="h-11 px-6 rounded-xl bg-brand-600 text-white text-sm font-bold hover:bg-brand-700 transition-colors"
-        >
-          ذخیره تغییرات
-        </button>
-      </div>
 
-      <div className="mt-6 rounded-2xl border border-rose-100 bg-rose-50/50 p-5">
-        <p className="text-sm font-bold text-rose-900 mb-1">خروج از حساب</p>
-        <p className="text-[12px] text-rose-700/80 mb-3">
-          با خروج، سبد خرید پنهان می‌شود و با ورود دوباره به همین حساب در این مرورگر برمی‌گردد.
-        </p>
+        <div className="grid gap-5 p-4 sm:grid-cols-2 sm:p-7">
+          <label className="min-w-0">
+            <span className="mb-2 block text-sm font-bold text-navy-800">نام و نام خانوادگی</span>
+            <span className="relative block">
+              <UserRound className="absolute start-4 top-4 size-4 text-navy-500" aria-hidden />
+              <input
+                required
+                autoComplete="name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                className={inputStyle}
+              />
+            </span>
+          </label>
+          <label className="min-w-0">
+            <span className="mb-2 block text-sm font-bold text-navy-800">شماره تماس</span>
+            <span className="relative block">
+              <Smartphone className="absolute right-4 top-4 size-4 text-navy-500" aria-hidden />
+              <input
+                type="tel"
+                dir="ltr"
+                readOnly
+                value={toFa(user.phone)}
+                className="h-12 w-full rounded-xl border border-border bg-navy-50 pl-3 pr-11 text-right text-sm font-bold text-navy-900"
+              />
+            </span>
+          </label>
+          <label className="min-w-0">
+            <span className="mb-2 block text-sm font-bold text-navy-800">ایمیل</span>
+            <span className="relative block">
+              <Mail className="absolute left-4 top-4 size-4 text-navy-500" aria-hidden />
+              <input
+                type="email"
+                dir="ltr"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className={inputStyle}
+              />
+            </span>
+          </label>
+          <label className="min-w-0">
+            <span className="mb-2 block text-sm font-bold text-navy-800">نام شرکت یا کارخانه</span>
+            <span className="relative block">
+              <Building2 className="absolute start-4 top-4 size-4 text-navy-500" aria-hidden />
+              <input
+                autoComplete="organization"
+                value={companyName}
+                onChange={(event) => setCompanyName(event.target.value)}
+                className={inputStyle}
+              />
+            </span>
+          </label>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 border-t border-border px-4 py-4 sm:px-7">
+          <button
+            type="submit"
+            disabled={!name.trim()}
+            className="h-11 rounded-xl bg-brand-700 px-6 text-sm font-bold text-white hover:bg-brand-800 disabled:opacity-50"
+          >
+            ذخیره تغییرات
+          </button>
+          <span role="status" className="flex items-center gap-1 text-xs font-bold text-brand-800">
+            {saved && <><Check className="size-4" aria-hidden /> تغییرات ذخیره شد</>}
+          </span>
+        </div>
+      </form>
+
+      <div className="flex justify-end px-1">
         <button
+          type="button"
           onClick={() => {
             navigate("/");
             useAuth.getState().logout();
           }}
-          className="flex h-11 items-center gap-2 rounded-xl border border-rose-200 px-5 text-sm font-bold text-rose-600 transition-colors hover:bg-rose-50"
+          className="flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold text-rose-700 hover:bg-rose-50"
         >
-          <LogOut className="size-4.5" />
+          <LogOut className="size-4" aria-hidden />
           خروج از حساب
         </button>
       </div>
-    </div>
+    </section>
   );
 }

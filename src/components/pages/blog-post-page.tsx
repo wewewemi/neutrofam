@@ -153,9 +153,6 @@ export function BlogPostPage() {
             </span>
             <div>
               <h3 className="font-extrabold text-white text-[15px]">{article.author}</h3>
-              <p className="text-navy-200 text-[12px] leading-6 mt-1">
-                این مقاله بخشی از نسخه نمایشی نوتروفام است.
-              </p>
             </div>
           </motion.div>
 

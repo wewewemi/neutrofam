@@ -666,7 +666,6 @@ function ProductDetailBody({ product }: { product: Product }) {
                       </div>
                     </div>
                     <p className="text-[11.5px] sm:text-[12px] text-navy-500 leading-6 rounded-xl bg-amber-50 border border-amber-100 p-3 sm:p-3.5">
-                      توجه: اطلاعات این صفحه مربوط به نسخه نمایشی نوتروفام است و جنبه نمونه دارد.
                       پیش از استفاده، مشخصات فنی دقیق محصول را از کارشناسان فروش استعلام کنید.
                     </p>
                   </div>
@@ -790,7 +789,6 @@ function ProductDetailBody({ product }: { product: Product }) {
                     ))}
                     <p className="text-[11.5px] sm:text-[12px] text-navy-400 leading-6 pt-1">
                       برای دریافت نسخه رسمی مهر و امضاشده مدارک فنی، از طریق صفحه تماس درخواست دهید.
-                      (اسناد نمونه نمایشی هستند)
                     </p>
                   </div>
                 )}
