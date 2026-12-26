@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
+  LogOut,
   PackageSearch,
   MapPin,
   Heart,
@@ -20,7 +21,6 @@ import { formatDateTimeFa, formatNumberFa, orderStatusFlow, orderStatusLabels, n
 import { provinces } from "@/lib/data/reference";
 import { ProductCard } from "@/components/shared/product-card";
 import { EmptyState } from "@/components/shared/ui-bits";
-import { LogoutButton } from "@/components/pages/auth-page";
 import { cn } from "@/lib/utils";
 import { getProductById } from "@/lib/data/products";
 import type { Address } from "@/lib/types";
@@ -76,13 +76,6 @@ export function AccountPage() {
 
   const orders = useCustomerOrders(hydrated && user ? user.phone : undefined);
   const loadingOrders = orders === null;
-
-  useEffect(() => {
-    if (!hydrated) return;
-    if (!user) {
-      navigate("/login", { replace: true });
-    }
-  }, [hydrated, user]);
 
   if (!hydrated || !user) {
     return <div className="max-w-7xl mx-auto px-4 py-8"><div className="skeleton-shimmer h-64 rounded-2xl" /></div>;
@@ -587,7 +580,16 @@ function SettingsTab({
         <p className="text-[12px] text-rose-700/80 mb-3">
           با خروج، سبد خرید و علاقه‌مندی‌های شما در همین مرورگر حفظ می‌شود.
         </p>
-        <LogoutButton />
+        <button
+          onClick={() => {
+            navigate("/");
+            useAuth.getState().logout();
+          }}
+          className="flex h-11 items-center gap-2 rounded-xl border border-rose-200 px-5 text-sm font-bold text-rose-600 transition-colors hover:bg-rose-50"
+        >
+          <LogOut className="size-4.5" />
+          خروج از حساب
+        </button>
       </div>
     </div>
   );

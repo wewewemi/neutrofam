@@ -19,7 +19,8 @@ import { CartPage } from "@/components/pages/cart-page";
 import { CheckoutPage } from "@/components/pages/checkout-page";
 import { AddressFormPage } from "@/components/pages/address-page";
 import { OrderSuccessPage, TrackOrderPage } from "@/components/pages/order-pages";
-import { AuthPage } from "@/components/pages/auth-page";
+import { useAuth, useHydrated } from "@/lib/stores";
+import { useUI } from "@/lib/stores/ui";
 import { AccountPage } from "@/components/pages/account-page";
 import { WishlistPage } from "@/components/pages/wishlist-compare-pages";
 import { BlogPage } from "@/components/pages/blog-page";
@@ -62,8 +63,6 @@ const routeTitles: [string, string][] = [
   ["/address", "افزودن آدرس"],
   ["/order-success", "ثبت سفارش"],
   ["/track-order", "پیگیری سفارش"],
-  ["/login", "ورود"],
-  ["/register", "ورود"],
   ["/account", "حساب کاربری"],
   ["/wishlist", "علاقه‌مندی‌ها"],
   ["/blog", "مجله نوتروفام"],
@@ -77,7 +76,25 @@ const routeTitles: [string, string][] = [
 
 export default function Page() {
   const route = useHashRoute();
-  const { path } = route;
+  const { path, query } = route;
+  const hydrated = useHydrated();
+  const user = useAuth((state) => state.user);
+  const openAuthModal = useUI((state) => state.openAuthModal);
+  const isAccount = path === "/account" || path.startsWith("/account/");
+  const isLoginLink = path === "/login" || path === "/register";
+
+  useEffect(() => {
+    if (!hydrated || (!isLoginLink && (!isAccount || user))) return;
+
+    const redirect = isLoginLink ? query.get("redirect") : path;
+    const target = redirect && redirect.startsWith("/") && !redirect.startsWith("//")
+      && !/^\/(login|register)(?:\?|$)/.test(redirect)
+      ? redirect
+      : "/account";
+
+    navigate(user ? target : "/", { replace: true });
+    if (!user) openAuthModal(target);
+  }, [hydrated, isAccount, isLoginLink, path, query, user, openAuthModal]);
 
   useEffect(() => {
     const found = routeTitles.find(([p]) => path === p || path.startsWith(`${p}/`));
@@ -97,8 +114,8 @@ export default function Page() {
     if (path === "/address/new" || path === "/address") return <AddressFormPage />;
     if (path === "/order-success") return <OrderSuccessPage />;
     if (path === "/track-order") return <TrackOrderPage />;
-    if (path === "/login" || path === "/register") return <AuthPage />;
-    if (path === "/account" || path.startsWith("/account/")) return <AccountPage />;
+    if (isLoginLink) return <HomePage />;
+    if (isAccount) return <AccountPage />;
     if (path === "/wishlist") return <WishlistPage />;
     if (path === "/blog") return <BlogPage />;
     if (path.startsWith("/blog/")) return <BlogPostPage />;
@@ -124,7 +141,7 @@ export default function Page() {
         </div>
       </div>
     );
-  }, [path]);
+  }, [path, isAccount, isLoginLink]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">

@@ -138,9 +138,7 @@ function ProductDetailBody({ product }: { product: Product }) {
 
   const handleAddToCart = () => {
     if (isOut) return;
-    /* Login gate — guests are sent to /login?redirect=<this page> and come
-       back here after a successful login (same pattern as product-card,
-       quick-view and cart page). */
+    /* Guests sign in through the modal on this product page. */
     if (!requireLogin(`/product/${product.slug}`)) return;
     addLine({ productId: product.id, packageId: pkg.id, qty });
     setDraftQty(product.minOrderQty);

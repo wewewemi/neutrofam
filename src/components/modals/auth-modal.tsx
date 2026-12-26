@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { Logo } from "@/components/shared/brand";
 import { useUI } from "@/lib/stores/ui";
-import { navigate, useHashRoute } from "@/lib/router";
+import { navigate } from "@/lib/router";
 import { AuthForm } from "@/components/shared/auth-form";
 
 /**
@@ -26,7 +26,6 @@ export function AuthModal() {
   const open = useUI((s) => s.authModalOpen);
   const redirect = useUI((s) => s.authModalRedirect);
   const close = useUI((s) => s.closeAuthModal);
-  const route = useHashRoute();
 
   /* Escape closes the modal; background scroll is locked while open. */
   useEffect(() => {
@@ -93,7 +92,7 @@ export function AuthModal() {
                   /* Only navigate when the caller asked for a page other
                      than the one the user is already on — otherwise they
                      simply continue what they were doing. */
-                  if (redirect && redirect !== route.path) navigate(redirect);
+                  if (redirect && redirect !== window.location.hash.slice(1)) navigate(redirect);
                 }}
               />
             </div>

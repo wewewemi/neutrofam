@@ -43,14 +43,9 @@ export function BottomNav() {
     },
     {
       href: "/account",
-      /* logged-out users get the responsive login modal in place instead
-         of being sent to the /login page */
       label: user ? "حساب کاربری" : "ورود",
       icon: User,
-      active:
-        isActivePath(route.path, "/account") ||
-        isActivePath(route.path, "/login") ||
-        isActivePath(route.path, "/register"),
+      active: isActivePath(route.path, "/account"),
       action: user ? undefined : () => openAuthModal(),
     },
   ];

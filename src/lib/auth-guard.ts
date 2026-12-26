@@ -13,7 +13,7 @@ import { useUI } from "@/lib/stores/ui";
  * Returns `true` when the user is logged in (the caller may proceed).
  * When nobody is logged in it opens the responsive `AuthModal` in place —
  * so the user keeps their current context (product page, quick view,
- * cart…) instead of being navigated to the /login page — and returns
+ * cart…) — and returns
  * `false` so the caller stops.
  *
  * The current path is kept in the UI store; after a successful login the

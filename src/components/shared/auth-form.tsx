@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, ArrowRight, ShieldCheck, KeyRound, RotateCcw } from "lucide-react";
-import { navigate } from "@/lib/router";
 import { useAuth } from "@/lib/stores";
 import { isValidIranPhone, normalizePhone, toFa, toEn } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -14,20 +13,7 @@ const DEMO_LOGIN_CODE = "123456";
 
 type Step = "form" | "otp";
 
-interface AuthFormProps {
-  /** Page mode: hash path the user lands on after a successful login. */
-  redirectTo?: string;
-  /** Modal mode: instead of navigating away, notify the host (the modal
-      closes and the user continues where they were). */
-  onLoggedIn?: (profile: UserProfile) => void;
-}
-
-/**
- * The OTP login flow (phone number → 6-digit code), shared by the /login
- * page and the responsive AuthModal so both entry points behave and look
- * identically.
- */
-export function AuthForm({ redirectTo = "/account", onLoggedIn }: AuthFormProps) {
+export function AuthForm({ onLoggedIn }: { onLoggedIn: () => void }) {
   const login = useAuth((s) => s.login);
 
   const [step, setStep] = useState<Step>("form");
@@ -77,8 +63,7 @@ export function AuthForm({ redirectTo = "/account", onLoggedIn }: AuthFormProps)
     };
     login(profile);
     setSending(false);
-    if (onLoggedIn) onLoggedIn(profile);
-    else navigate(redirectTo);
+    onLoggedIn();
   };
 
   return (
