@@ -1,6 +1,30 @@
 import { getProductById } from "@/lib/data/products";
-import { isWeightProduct, packageKg } from "@/lib/pricing";
+import { isWeightProduct, lineKg, packageKg } from "@/lib/pricing";
+import { GRAMS_PER_KG, MAX_QTY_KG, type FormulationIngredient } from "@/lib/formulation-calc";
 import type { CartLine, Product } from "@/lib/types";
+
+/** The requested batch replaces the existing group. Reserve other cart lines first. */
+export function maxFormulationKg(ingredients: FormulationIngredient[], slug: string, lines: CartLine[]) {
+  const baseGrams = ingredients.reduce((sum, item) => sum + Math.round(item.qtyKg * GRAMS_PER_KG), 0);
+  if (!baseGrams) return 0;
+
+  let limitGrams = MAX_QTY_KG * GRAMS_PER_KG;
+  for (const item of ingredients) {
+    const product = getProductById(item.productId);
+    if (!product || product.stockStatus === "out_of_stock") return 0;
+
+    const ingredientGrams = Math.round(item.qtyKg * GRAMS_PER_KG);
+    if (ingredientGrams <= 0) return 0;
+    let remaining = Math.floor(product.stockQty * GRAMS_PER_KG);
+    for (const line of lines) {
+      if (line.productId !== item.productId || line.formulation?.slug === slug) continue;
+      const kg = line.unit === "kg" ? line.qty : (lineKg(product, line.packageId) ?? 0) * line.qty;
+      remaining -= Math.round(kg * GRAMS_PER_KG);
+    }
+    limitGrams = Math.min(limitGrams, Math.floor(remaining * baseGrams / ingredientGrams));
+  }
+  return Math.max(0, limitGrams) / GRAMS_PER_KG;
+}
 
 export function stockUnit(product: Product) {
   if (isWeightProduct(product)) return "کیلوگرم";

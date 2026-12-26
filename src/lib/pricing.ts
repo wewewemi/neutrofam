@@ -55,7 +55,7 @@ export function toFaDigits(input: string | number): string {
 export function formatDecimal(n: number, maxDecimals = 3): string {
   if (!Number.isFinite(n)) return "0";
   const fixed = n.toFixed(maxDecimals);
-  return fixed.replace(/\.?0+$/, "") || "0";
+  return fixed.includes(".") ? fixed.replace(/\.?0+$/, "") : fixed;
 }
 
 /** "۱٫۵ کیلوگرم" / "۲۵۰ گرم" — auto unit for human-readable weights. */

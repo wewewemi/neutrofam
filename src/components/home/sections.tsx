@@ -25,6 +25,8 @@ import { ProductCard } from "@/components/shared/product-card";
 import { SectionTitle } from "@/components/shared/ui-bits";
 import { IngredientPackages, KgQtyInput, useFormulations } from "@/components/shared/formulation-controls";
 import { calculateFormulation, validateRequestedKg } from "@/lib/formulation-calc";
+import { maxFormulationKg } from "@/lib/cart-inventory";
+import { useCart } from "@/lib/stores";
 import { formatWeightFa, parseDecimalInput } from "@/lib/pricing";
 import type { FormulationView } from "@/lib/types";
 import { categories, brands } from "@/lib/data/reference";
@@ -491,7 +493,11 @@ function FormulationPreview({ items }: { items: FormulationView[] }) {
   const [formula, setFormula] = useState(items[0]);
   const [quantity, setQuantity] = useState(String(formula.baseTotalKg));
   const kg = parseDecimalInput(quantity);
-  const error = validateRequestedKg(kg);
+  const lines = useCart((state) => state.lines);
+  const maxKg = maxFormulationKg(formula.ingredients, formula.slug, lines);
+  const error = validateRequestedKg(kg) ?? (kg !== null && kg > maxKg
+    ? maxKg > 0 ? `سقف تولید برای این سفارش ${formatWeightFa(maxKg)} است.` : "در حال حاضر امکان سفارش این فرمول وجود ندارد."
+    : null);
   const estimate = kg !== null && !error
     ? calculateFormulation(formula.ingredients, kg, { getProductById })
     : null;
@@ -527,7 +533,7 @@ function FormulationPreview({ items }: { items: FormulationView[] }) {
         <div>
           <p className="mb-2 text-sm font-bold">مقدار تولید</p>
           <div className="text-navy-900">
-            <KgQtyInput value={quantity} onChange={setQuantity} unit="kg" error={!!error} />
+            <KgQtyInput value={quantity} onChange={setQuantity} unit="kg" maxKg={maxKg} error={!!error} />
           </div>
           {error && <p className="mt-2 text-xs leading-6 text-rose-200" role="alert">{error}</p>}
         </div>

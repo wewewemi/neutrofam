@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { parseDecimalInput } from "@/lib/pricing";
+import { GRAMS_PER_KG } from "@/lib/formulation-calc";
+import { toEn } from "@/lib/format";
 import { getProductById } from "@/lib/data/products";
 import { cn } from "@/lib/utils";
 import type { FormulationView } from "@/lib/types";
@@ -52,6 +54,7 @@ export function KgQtyInput({
   value,
   onChange,
   unit,
+  maxKg,
   onUnitChange,
   error,
   size = "md",
@@ -59,10 +62,15 @@ export function KgQtyInput({
   value: string;
   onChange: (v: string) => void;
   unit: "kg" | "g";
+  maxKg: number;
   onUnitChange?: (u: "kg" | "g") => void;
   error?: boolean;
   size?: "md" | "sm";
 }) {
+  const max = unit === "g" ? Math.round(maxKg * GRAMS_PER_KG) : maxKg;
+  const current = parseDecimalInput(value) ?? 0;
+  const validInput = unit === "g" ? /^\d*$/ : /^\d*(?:[.,٫]\d{0,3})?$/;
+
   return (
     <div
       className={cn(
@@ -75,13 +83,12 @@ export function KgQtyInput({
         type="button"
         aria-label="کاهش"
         className={cn(
-          "flex items-center justify-center text-navy-600 hover:bg-navy-50 transition-colors",
+          "flex items-center justify-center text-navy-600 hover:bg-navy-50 transition-colors disabled:opacity-40",
           size === "sm" ? "w-8" : "w-10"
         )}
         onClick={() => {
-          const n = parseDecimalInput(value) ?? 0;
           const step = unit === "g" ? 100 : 0.1;
-          const next = Math.max(unit === "g" ? 1 : 0.001, Number((n - step).toFixed(3)));
+          const next = Math.max(unit === "g" ? 1 : 0.001, Number((current - step).toFixed(3)));
           onChange(String(next));
         }}
       >
@@ -89,8 +96,12 @@ export function KgQtyInput({
       </button>
       <input
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-        inputMode="decimal"
+        onChange={(e) => {
+          const raw = e.target.value;
+          if (validInput.test(toEn(raw))) onChange(raw);
+        }}
+        inputMode={unit === "g" ? "numeric" : "decimal"}
+        aria-invalid={error}
         aria-label="مقدار موردنظر"
         className={cn(
           "text-center font-extrabold text-navy-900 tabular-nums outline-none bg-white",
@@ -100,14 +111,14 @@ export function KgQtyInput({
       <button
         type="button"
         aria-label="افزایش"
+        disabled={current >= max}
         className={cn(
-          "flex items-center justify-center text-navy-600 hover:bg-navy-50 transition-colors",
+          "flex items-center justify-center text-navy-600 hover:bg-navy-50 transition-colors disabled:opacity-40",
           size === "sm" ? "w-8" : "w-10"
         )}
         onClick={() => {
-          const n = parseDecimalInput(value) ?? 0;
           const step = unit === "g" ? 100 : 0.1;
-          onChange(String(Number((n + step).toFixed(3))));
+          onChange(String(Math.min(max, Number((current + step).toFixed(3)))));
         }}
       >
         <Plus className="size-4" />
