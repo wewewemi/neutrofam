@@ -7,8 +7,10 @@ import { navigate } from "@/lib/router";
 import { useAuth } from "@/lib/stores";
 import { isValidIranPhone, normalizePhone, toFa, toEn } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import type { UserProfile } from "@/lib/types";
+
+const DEMO_LOGIN_CODE = "123456";
 
 type Step = "form" | "otp";
 
@@ -31,7 +33,6 @@ export function AuthForm({ redirectTo = "/account", onLoggedIn }: AuthFormProps)
   const [step, setStep] = useState<Step>("form");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
-  const [demoCode, setDemoCode] = useState("");
   const [sending, setSending] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [otpError, setOtpError] = useState("");
@@ -51,8 +52,6 @@ export function AuthForm({ redirectTo = "/account", onLoggedIn }: AuthFormProps)
 
     setSending(true);
     await new Promise((r) => setTimeout(r, 700));
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    setDemoCode(code);
     setOtp("");
     setOtpError("");
     setStep("otp");
@@ -64,9 +63,9 @@ export function AuthForm({ redirectTo = "/account", onLoggedIn }: AuthFormProps)
     if (otp.length < 6) return;
     setSending(true);
     await new Promise((r) => setTimeout(r, 500));
-    if (otp !== demoCode) {
+    if (otp !== DEMO_LOGIN_CODE) {
       setSending(false);
-      setOtpError("کد تأیید اشتباه است؛ کد ارسال‌شده را بررسی کنید.");
+      setOtpError("کد تأیید اشتباه است. دوباره تلاش کنید.");
       return;
     }
     const profile: UserProfile = {
@@ -96,7 +95,7 @@ export function AuthForm({ redirectTo = "/account", onLoggedIn }: AuthFormProps)
             ورود به حساب کاربری
           </h1>
           <p className="text-[13px] text-navy-500 -mt-2 leading-relaxed">
-            شماره موبایل خود را وارد کنید تا کد تأیید ارسال شود.
+            برای ورود، شماره موبایل خود را وارد کنید.
           </p>
 
           <div>
@@ -129,7 +128,7 @@ export function AuthForm({ redirectTo = "/account", onLoggedIn }: AuthFormProps)
             className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
           >
             <KeyRound className="size-4.5" />
-            {sending ? "در حال ارسال کد…" : "دریافت کد تأیید"}
+            {sending ? "در حال بررسی شماره…" : "ورود به نوتروفام"}
           </button>
         </motion.div>
       ) : (
@@ -152,23 +151,17 @@ export function AuthForm({ redirectTo = "/account", onLoggedIn }: AuthFormProps)
               کد تأیید را وارد کنید
             </h1>
             <p className="mt-2 text-[13px] leading-relaxed text-navy-500">
-              کد ۶ رقمی به شماره{" "}
+              کد ۶ رقمی ورود برای شماره{" "}
               <span className="font-bold" dir="ltr">
                 {toFa(normalizePhone(phone))}
-              </span>{" "}
-              ارسال شد
-            </p>
-            <p className="mt-3 inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-[12px] font-bold text-amber-800">
-              <ShieldCheck className="size-4 shrink-0" />
-              <span>
-                کد نمایشی (بدون ارسال واقعی پیامک):{" "}
-                <span dir="ltr">{toFa(demoCode)}</span>
               </span>
             </p>
           </div>
 
           <div className="flex justify-center overflow-x-auto" dir="ltr">
             <InputOTP
+              autoFocus
+              aria-label="کد تأیید"
               maxLength={6}
               value={otp}
               onChange={(v) => {
@@ -180,9 +173,6 @@ export function AuthForm({ redirectTo = "/account", onLoggedIn }: AuthFormProps)
                 <InputOTPSlot index={0} />
                 <InputOTPSlot index={1} />
                 <InputOTPSlot index={2} />
-              </InputOTPGroup>
-              <InputOTPSeparator />
-              <InputOTPGroup>
                 <InputOTPSlot index={3} />
                 <InputOTPSlot index={4} />
                 <InputOTPSlot index={5} />
@@ -201,7 +191,7 @@ export function AuthForm({ redirectTo = "/account", onLoggedIn }: AuthFormProps)
             className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-bold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
           >
             <ShieldCheck className="size-4.5" />
-            {sending ? "در حال بررسی…" : "تأیید و ورود"}
+            {sending ? "در حال بررسی…" : "تایید"}
           </button>
 
           <button
@@ -211,8 +201,8 @@ export function AuthForm({ redirectTo = "/account", onLoggedIn }: AuthFormProps)
           >
             <RotateCcw className="size-3.5" />
             {countdown > 0
-              ? `ارسال مجدد کد تا ${toFa(countdown)} ثانیه`
-              : "ارسال مجدد کد"}
+              ? `درخواست مجدد کد تا ${toFa(countdown)} ثانیه`
+              : "درخواست مجدد کد"}
           </button>
         </motion.div>
       )}

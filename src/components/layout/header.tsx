@@ -241,16 +241,24 @@ function MegaMenu() {
                       <Link
                         onClick={closeMenu}
                         href={`/products?category=${cat.id}`}
-                        className="flex items-center gap-3 rounded-xl p-2.5 hover:bg-navy-50 transition-colors group"
+                        className={cn(
+                          "flex items-center gap-3 rounded-xl p-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-700",
+                          activeCategory === cat.id ? "bg-brand-100 text-brand-800" : "text-navy-900"
+                        )}
                       >
-                        <span className="size-9 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center group-hover:bg-brand-600 group-hover:text-white transition-colors shrink-0">
+                        <span
+                          className={cn(
+                            "size-9 rounded-lg flex items-center justify-center transition-colors shrink-0",
+                            activeCategory === cat.id ? "bg-brand-700 text-white" : "bg-brand-50 text-brand-600"
+                          )}
+                        >
                           <CategoryIcon name={cat.icon} className="size-4.5" />
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-sm font-bold text-navy-900 group-hover:text-brand-700">
+                          <span className="block text-sm font-bold">
                             {cat.name}
                           </span>
-                          <span className="block text-[11px] text-navy-400 truncate">{cat.description}</span>
+                          <span className="block text-[11px] text-navy-600 truncate">{cat.description}</span>
                         </span>
                       </Link>
                     </div>
