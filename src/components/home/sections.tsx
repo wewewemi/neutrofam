@@ -23,6 +23,7 @@ import {
 import { Link, navigate } from "@/lib/router";
 import { ProductCard } from "@/components/shared/product-card";
 import { SectionTitle } from "@/components/shared/ui-bits";
+import { FeaturedCategoryGrid } from "@/components/shared/featured-category-grid";
 import { IngredientPackages, KgQtyInput, useFormulations } from "@/components/shared/formulation-controls";
 import { calculateFormulation, validateRequestedKg } from "@/lib/formulation-calc";
 import { maxFormulationKg } from "@/lib/cart-inventory";
@@ -344,39 +345,7 @@ export function CategoryGrid() {
             </Link>
           }
         />
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-5">
-          {featuredCats.map((cat, i) => (
-            <motion.div
-              key={cat.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.45, delay: i * 0.06 }}
-            >
-              <Link
-                href={`/products?category=${cat.id}`}
-                className="group relative block rounded-2xl overflow-hidden border border-border bg-white card-shadow hover:card-shadow-hover transition-all duration-300 h-44 md:h-52"
-              >
-                {cat.image && (
-                  <>
-                    <img
-                      src={cat.image}
-                      alt=""
-                      loading="lazy"
-                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/30 to-transparent group-hover:from-navy-950/90 transition-colors" />
-                  </>
-                )}
-                <div className="relative h-full flex flex-col justify-end p-4 md:p-5">
-                  <h3 className="text-white font-extrabold text-[0.95rem] md:text-base">{cat.name}</h3>
-                  <p className="text-navy-200 text-[11px] md:text-xs mt-1 line-clamp-1">{cat.englishName}</p>
-                </div>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-
+        <FeaturedCategoryGrid items={featuredCats} />
       </div>
     </section>
   );
